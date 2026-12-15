@@ -163,17 +163,32 @@
       margin-bottom: 40px;
       border-bottom: 1px solid #EAEAEA;
     }
-    .back-link {
-      background: none;
-      border: none;
-      color: #767676;
-      font-size: 13px;
+
+    /* 详情页顶部返回主页按钮（手机端和电脑端均清晰可见） */
+    .top-back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      min-height: 44px;
+      background: #F6F5F2;
+      color: #181818;
+      border: 1px solid #DCD9D0;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
       cursor: pointer;
-      margin-bottom: 14px;
-      display: inline-block;
-      letter-spacing: 0.04em;
+      margin-bottom: 18px;
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
-    .back-link:hover { color: #181818; }
+    .top-back-btn:hover {
+      background: #181818;
+      color: #FFFFFF;
+      border-color: #181818;
+    }
+
     .detail-cat {
       font-size: 11px;
       color: #999999;
@@ -227,7 +242,7 @@
       background: #181818;
       color: #FFFFFF;
       border: 1px solid #181818;
-      border-radius: 4px;
+      border-radius: 6px;
       font-size: 16px;
       font-weight: 500;
       letter-spacing: 0.1em;
@@ -303,9 +318,13 @@
       .grid, .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 36px 22px; }
     }
     @media (max-width: 600px) {
-      .header-inner, main, footer { padding-left: 20px; padding-right: 20px; }
-      .grid, .gallery-grid { grid-template-columns: 1fr; gap: 36px; }
-      .nav-tabs { gap: 18px; }
+      .header-inner, main, footer { padding-left: 18px; padding-right: 18px; }
+      .header-inner { padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; gap: 12px; }
+      main { padding-top: 28px; padding-bottom: 84px; }
+      .grid, .gallery-grid { grid-template-columns: 1fr; gap: 32px; }
+      .nav-tabs { gap: 16px; }
+      .detail-head { flex-direction: column; gap: 10px; padding-bottom: 18px; margin-bottom: 28px; }
+      .top-back-btn { width: 100%; min-height: 48px; font-size: 15px; margin-bottom: 14px; }
       .detail-next-bar { margin-top: 48px; padding-top: 32px; }
       .big-home-btn { min-height: 58px; font-size: 15px; padding: 16px 24px; }
     }
@@ -339,7 +358,7 @@
     <section id="detailView">
       <div class="detail-head">
         <div>
-          <button type="button" class="back-link" id="backBtn">← 返回作品列表</button>
+          <button type="button" class="top-back-btn" id="backBtn">← 返回主页 · 作品列表</button>
           <div class="detail-cat" id="dCat"></div>
           <h2 class="detail-title" id="dTitle"></h2>
           <p class="detail-desc" id="dDesc"></p>
@@ -374,7 +393,6 @@
 
   <script>
     (function () {
-      // 支持静态图片（如 "images/公司logo.png"）或动态 GIF（如 "images/logo.gif"）
       var SITE_LOGO_CANDIDATES = [
         "images/公司logo.png",
         "公司logo.png",
@@ -384,7 +402,6 @@
         "logo.png"
       ];
 
-      // 案例名称请改 "title"，案例介绍请改 "desc"
       var PROJECTS = [
         {
           "id": "logo-01",
