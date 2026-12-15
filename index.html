@@ -40,9 +40,12 @@
       min-height: 36px;
       cursor: pointer;
     }
+    /* 支持静态图与 GIF 动态 Logo，保持原始比例与动效 */
     .brand-img {
       max-height: 38px;
-      max-width: 180px;
+      max-width: 200px;
+      width: auto;
+      height: auto;
       object-fit: contain;
       display: none;
     }
@@ -280,7 +283,8 @@
   <header>
     <div class="header-inner">
       <a class="brand-link" id="homeLink">
-        <img id="brandImg" class="brand-img" src="logo.png" alt="Logo" />
+        <!-- 支持静态图片（png/jpg/webp/svg）或动态 GIF（.gif） -->
+        <img id="brandImg" class="brand-img" src="" alt="Logo" />
         <span id="brandText" class="brand-text">DESIGN ARCHIVE</span>
       </a>
 
@@ -334,6 +338,14 @@
   <script>
     (function () {
       // =====================================================================
+      // 【Logo 路径配置区】
+      // 支持静态图片（如 "logo.png"、"images/logo-static.jpg"）
+      // 也支持动态 GIF（如 "logo.gif" 或 "images/logo-anim.gif"）
+      // 留空 "" 时会自动依次尝试读取根目录的 logo.gif 与 logo.png，若均不存在则显示文字
+      // =====================================================================
+      var SITE_LOGO = "";
+
+      // =====================================================================
       // 【仓库作品配置区】
       // category 只能填 "logo"（Logo设计） 或 "site"（工地形象）
       // cover 填封面图相对路径；images 填内页图片路径数组（0 - 20 张）
@@ -378,17 +390,39 @@
       var lbList = [];
       var lbIdx = 0;
 
-      // 自动检测根目录是否有 logo.png
+      // 加载静态图片或动态 GIF Logo
       var brandImg = document.getElementById("brandImg");
       var brandText = document.getElementById("brandText");
-      brandImg.onload = function () {
-        brandImg.style.display = "block";
-        brandText.style.display = "none";
-      };
-      brandImg.onerror = function () {
-        brandImg.style.display = "none";
-        brandText.style.display = "inline-block";
-      };
+
+      function loadBrandLogo() {
+        var candidates = [];
+        if (SITE_LOGO && String(SITE_LOGO).trim()) {
+          candidates.push(String(SITE_LOGO).trim());
+        } else {
+          candidates.push("logo.gif", "logo.png");
+        }
+
+        var idx = 0;
+        function tryNext() {
+          if (idx >= candidates.length) {
+            brandImg.style.display = "none";
+            brandText.style.display = "inline-block";
+            return;
+          }
+          var src = candidates[idx++];
+          brandImg.onload = function () {
+            brandImg.style.display = "block";
+            brandText.style.display = "none";
+          };
+          brandImg.onerror = function () {
+            tryNext();
+          };
+          brandImg.src = src;
+        }
+        tryNext();
+      }
+
+      loadBrandLogo();
 
       function esc(s) {
         return String(s || "").replace(/[&<"]/g, function (m) {
