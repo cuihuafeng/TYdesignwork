@@ -269,6 +269,7 @@
   <header>
     <div class="header-inner">
       <a class="brand-link" id="homeLink">
+        <!-- 支持静态图（png/jpg/webp/svg）或动态 GIF（.gif） -->
         <img id="brandImg" class="brand-img" src="" alt="Logo" />
         <span id="brandText" class="brand-text">DESIGN ARCHIVE</span>
       </a>
@@ -321,16 +322,16 @@
 
   <script>
     (function () {
-      // 可填静态图（如 "images/公司logo.png"）或动态图（如 "logo.gif"）；留空则自动尝试 logo.gif / logo.png
-      var SITE_LOGO = "images/公司logo.png";
+      // 支持静态图片（如 "公司logo.png"）或动态 GIF（如 "logo.gif"）；留空则自动尝试 logo.gif / logo.png / 公司logo.png
+      var SITE_LOGO = "公司logo.png";
 
-      // 修改案例名称请改 "title"，修改介绍请改 "desc"，图片路径需与仓库 images/ 实际文件完全一致
+      // 案例名称请改 "title"，案例介绍请改 "desc"
       var PROJECTS = [
         {
           "id": "logo-01",
           "category": "logo",
-          "title": "01 / 品牌标志设计案例一",
-          "desc": "在这里填写该 Logo 案例的简短介绍",
+          "title": "01 / Logo 设计案例 01",
+          "desc": "品牌标志设计与视觉规范展示",
           "cover": "images/logo/logo1/2画板 1@3x-100.jpg",
           "images": [
             "images/logo/logo1/2画板 2@3x-100.jpg",
@@ -349,10 +350,17 @@
         {
           "id": "site-01",
           "category": "site",
-          "title": "01 / 工地形象升级案例一",
-          "desc": "在这里填写该工地形象案例的简短介绍（上传图片后填入 cover 与 images 路径即可显示）",
-          "cover": "images/site/site1/cover.jpg",
-          "images": []
+          "title": "01 / 工地形象升级案例 01",
+          "desc": "标准化施工现场视觉与管理规范展示",
+          "cover": "images/site/site1/2画板 1@3x-100.jpg",
+          "images": [
+            "images/site/site1/2画板 2@3x-100.jpg",
+            "images/site/site1/2画板 3@3x-100.jpg",
+            "images/site/site1/2画板 4@3x-100.jpg",
+            "images/site/site1/2画板 5@3x-100.jpg",
+            "images/site/site1/2画板 6@3x-100.jpg",
+            "images/site/site1/2画板 7@3x-100.jpg"
+          ]
         }
       ];
 
@@ -378,9 +386,8 @@
         var candidates = [];
         if (SITE_LOGO && String(SITE_LOGO).trim()) {
           candidates.push(String(SITE_LOGO).trim());
-        } else {
-          candidates.push("logo.gif", "logo.png");
         }
+        candidates.push("logo.gif", "logo.png", "公司logo.png");
 
         var idx = 0;
         function tryNext() {
@@ -490,80 +497,4 @@
         currentCat = btn.getAttribute("data-cat") || "all";
         var allBtns = document.querySelectorAll(".tab-btn");
         for (var i = 0; i < allBtns.length; i++) {
-          allBtns[i].className = allBtns[i].getAttribute("data-cat") === currentCat ? "tab-btn active" : "tab-btn";
-        }
-        showList();
-        renderGrid();
-      });
-
-      document.getElementById("homeLink").addEventListener("click", function () {
-        currentCat = "all";
-        var allBtns = document.querySelectorAll(".tab-btn");
-        for (var i = 0; i < allBtns.length; i++) {
-          allBtns[i].className = allBtns[i].getAttribute("data-cat") === "all" ? "tab-btn active" : "tab-btn";
-        }
-        showList();
-        renderGrid();
-      });
-
-      document.getElementById("projGrid").addEventListener("click", function (e) {
-        var el = e.target;
-        while (el && el !== document.body) {
-          if (el.className === "card") return openDetail(el.getAttribute("data-id"));
-          el = el.parentNode;
-        }
-      });
-
-      document.getElementById("backBtn").addEventListener("click", showList);
-
-      var lb = document.getElementById("lightbox");
-      function drawLb() {
-        document.getElementById("lbImg").src = lbList[lbIdx];
-        document.getElementById("lbNum").textContent = (lbIdx + 1) + " / " + lbList.length;
-      }
-
-      document.getElementById("galleryGrid").addEventListener("click", function (e) {
-        var el = e.target;
-        while (el && el !== document.body) {
-          if (el.className === "gallery-item") {
-            var pid = el.getAttribute("data-id");
-            var proj = null;
-            for (var k = 0; k < PROJECTS.length; k++) {
-              if (PROJECTS[k].id === pid) { proj = PROJECTS[k]; break; }
-            }
-            if (!proj || !proj.images || !proj.images.length) return;
-            lbList = proj.images.slice(0, 20);
-            lbIdx = Number(el.getAttribute("data-i")) || 0;
-            drawLb();
-            lb.className = "lightbox open";
-            return;
-          }
-          el = el.parentNode;
-        }
-      });
-
-      document.getElementById("prevBtn").addEventListener("click", function () {
-        if (!lbList.length) return;
-        lbIdx = (lbIdx - 1 + lbList.length) % lbList.length;
-        drawLb();
-      });
-      document.getElementById("nextBtn").addEventListener("click", function () {
-        if (!lbList.length) return;
-        lbIdx = (lbIdx + 1) % lbList.length;
-        drawLb();
-      });
-      document.getElementById("closeLbBtn").addEventListener("click", function () {
-        lb.className = "lightbox";
-      });
-      document.addEventListener("keydown", function (e) {
-        if (lb.className.indexOf("open") === -1) return;
-        if (e.key === "Escape") lb.className = "lightbox";
-        if (e.key === "ArrowLeft") document.getElementById("prevBtn").click();
-        if (e.key === "ArrowRight") document.getElementById("nextBtn").click();
-      });
-
-      renderGrid();
-    })();
-  </script>
-</body>
-</html>
+          allBtns[i].className = allBtns[i].getAttribute("data-cat") === currentCat ? "tab-btn active" : "tab
