@@ -185,3 +185,923 @@
     }
 
     /* 严格 3:4 竖版比例 */
+    .ratio-box {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background-color: var(--surface);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .ratio-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .project-card:hover .ratio-box img {
+      transform: scale(1.025);
+    }
+
+    .card-info {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .card-count {
+      font-size: 12px;
+      color: var(--text-light);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .detail-view {
+      display: none;
+    }
+
+    .detail-view.active {
+      display: block;
+    }
+
+    .detail-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 48px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+      gap: 24px;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      font-size: 13px;
+      color: var(--text-sub);
+      cursor: pointer;
+      padding: 4px 0;
+      letter-spacing: 0.06em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .back-btn:hover {
+      color: var(--text-main);
+    }
+
+    .detail-title {
+      font-size: 22px;
+      font-weight: 400;
+      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .detail-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      max-width: 640px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 36px;
+    }
+
+    .gallery-item {
+      position: relative;
+      cursor: zoom-in;
+    }
+
+    .gallery-index {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-light);
+      letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 上传弹窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.96);
+      z-index: 100;
+      display: none;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-y: auto;
+      padding: 48px 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 680px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 40px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-head h2 {
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+    }
+
+    .close-icon {
+      background: none;
+      border: none;
+      font-size: 22px;
+      color: var(--text-sub);
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      letter-spacing: 0.05em;
+    }
+
+    .form-label small {
+      color: var(--text-sub);
+      margin-left: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text-main);
+      background: var(--bg);
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--line-dark);
+    }
+
+    .upload-zone-label {
+      display: block;
+      border: 1px dashed #CCCCCC;
+      padding: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-sub);
+      cursor: pointer;
+      background: var(--surface);
+      transition: border-color 0.2s;
+    }
+
+    .upload-zone-label:hover {
+      border-color: var(--line-dark);
+      color: var(--text-main);
+    }
+
+    .upload-zone-label input[type="file"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .preview-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .preview-thumb {
+      aspect-ratio: 3 / 4;
+      background: var(--surface);
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+
+    .preview-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .form-tip {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 8px;
+    }
+
+    .form-tip.error {
+      color: #B91C1C;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.98);
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 32px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-img-wrap {
+      height: 80vh;
+      aspect-ratio: 3 / 4;
+      max-width: 90vw;
+      background: var(--surface);
+    }
+
+    .lightbox-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .lightbox-bar {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .lightbox-bar button {
+      background: none;
+      border: none;
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+    }
+
+    footer {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 32px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-light);
+      letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 1024px) {
+      .project-grid, .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 36px 24px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner, main, footer {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+      .project-grid, .gallery-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+      .nav-label {
+        display: none;
+      }
+      .preview-strip {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .modal-box {
+        padding: 24px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <label class="logo-label" title="点击上传或更换品牌 Logo">
+        <img id="logoImg" class="logo-img" alt="Brand Logo" />
+        <div id="logoPlaceholder" class="logo-placeholder">
+          BRAND LOGO <span>+ 上传标识</span>
+        </div>
+        <input type="file" id="logoInput" accept="image/*" />
+      </label>
+
+      <div class="header-actions">
+        <span class="nav-label">Site Identity Archive</span>
+        <button type="button" class="btn-minimal" id="openUploadBtn">+ 上传作品</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="listView">
+      <div class="intro-bar">
+        <h1 class="intro-title">工地形象视觉档案</h1>
+        <div class="intro-meta" id="totalProjectsCount">0 PROJECTS</div>
+      </div>
+      <div class="project-grid" id="projectGrid"></div>
+    </section>
+
+    <section id="detailView" class="detail-view">
+      <div class="detail-top">
+        <div>
+          <button type="button" class="back-btn" id="backBtn">← 返回作品列表</button>
+          <h2 class="detail-title" id="detailTitle"></h2>
+          <p class="detail-desc" id="detailDesc"></p>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <span class="intro-meta" id="detailCount"></span>
+          <button type="button" class="btn-ghost" id="deleteProjectBtn" style="display:none;">删除此作品</button>
+        </div>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span>SITE IDENTITY &amp; STANDARDIZATION</span>
+    <span>ALL VISUALS IN 3:4 VERTICAL FORMAT</span>
+  </footer>
+
+  <!-- 上传作品弹窗 -->
+  <div class="modal-backdrop" id="uploadModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>上传工地形象作品（3:4 竖版比例）</h2>
+        <button type="button" class="close-icon" id="closeModalBtn">×</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="projTitleInput">项目 / 作品名称</label>
+        <input type="text" class="form-input" id="projTitleInput" placeholder="例如：上海物一设计 · 橄榄绿×活力橙工地形象升级" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="projDescInput">项目说明 <small>选填</small></label>
+        <input type="text" class="form-input" id="projDescInput" placeholder="例如：入户门贴、公区成品保护及施工工艺可视化系统" />
+      </div>
+
+      <div class="form-group">
+        <span class="form-label">1. 作品封面图 <small>自动居中裁切为 3:4 竖版</small></span>
+        <label class="upload-zone-label">
+          点击选择 1 张封面图片
+          <input type="file" id="coverInput" accept="image/*" />
+        </label>
+        <div class="preview-strip" id="coverPreview"></div>
+      </div>
+
+      <div class="form-group">
+        <span class="form-label">2. 作品内页组图 <small>限定 0 - 20 张，自动居中裁切为 3:4 竖版</small></span>
+        <label class="upload-zone-label">
+          点击选择 0 至 20 张作品内页图片（支持多选，可不选）
+          <input type="file" id="pagesInput" accept="image/*" multiple />
+        </label>
+        <div class="form-tip" id="pagesCountTip">当前已选：0 张（限定 0 - 20 张）</div>
+        <div class="preview-strip" id="pagesPreview"></div>
+      </div>
+
+      <div class="form-tip error" id="formErrorMsg" style="display:none;"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" id="cancelModalBtn">取消</button>
+        <button type="button" class="btn-minimal" id="saveProjectBtn">确认发布作品</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 大图查看器 -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-img-wrap">
+      <img id="lightboxImg" src="" alt="" />
+    </div>
+    <div class="lightbox-bar">
+      <button type="button" id="prevImgBtn">← 上一张</button>
+      <span id="lightboxCounter">1 / 1</span>
+      <button type="button" id="nextImgBtn">下一张 →</button>
+      <button type="button" id="closeLightboxBtn">关闭 [ESC]</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var DEFAULT_PROJECTS = [];
+
+      var DB_NAME = "NordicSitePortfolioDB_v3";
+      var STORE_NAME = "portfolioStore";
+      var memStore = { siteLogo: null, customProjects: [] };
+      var dbFailed = false;
+
+      function getDB() {
+        return new Promise(function (resolve, reject) {
+          if (dbFailed || !window.indexedDB) {
+            reject(new Error("no idb"));
+            return;
+          }
+          try {
+            var req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = function (e) {
+              var db = e.target.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME);
+              }
+            };
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = function () {
+              dbFailed = true;
+              reject(req.error);
+            };
+          } catch (err) {
+            dbFailed = true;
+            reject(err);
+          }
+        });
+      }
+
+      function readStore(key) {
+        return getDB().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction(STORE_NAME, "readonly");
+            var req = tx.objectStore(STORE_NAME).get(key);
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = function () { reject(req.error); };
+          });
+        }).catch(function () {
+          return memStore[key];
+        });
+      }
+
+      function writeStore(key, value) {
+        memStore[key] = value;
+        return getDB().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction(STORE_NAME, "readwrite");
+            tx.objectStore(STORE_NAME).put(value, key);
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { reject(tx.error); };
+          });
+        }).catch(function () {
+          return Promise.resolve();
+        });
+      }
+
+      function fileToDataURL(file) {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onload = function () { resolve(reader.result); };
+          reader.onerror = function () { reject(new Error("read error")); };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function cropTo3x4(file) {
+        return fileToDataURL(file).then(function (dataUrl) {
+          return new Promise(function (resolve, reject) {
+            var img = new Image();
+            img.onload = function () {
+              var targetRatio = 3 / 4;
+              var sw = img.naturalWidth || img.width;
+              var sh = img.naturalHeight || img.height;
+              var sr = sw / sh;
+              var sx = 0, sy = 0, cw = sw, ch = sh;
+
+              if (sr > targetRatio) {
+                cw = sh * targetRatio;
+                sx = (sw - cw) / 2;
+              } else {
+                ch = sw / targetRatio;
+                sy = (sh - ch) / 2;
+              }
+
+              var canvas = document.createElement("canvas");
+              canvas.width = 900;
+              canvas.height = 1200;
+              var ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#FFFFFF";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, sx, sy, cw, ch, 0, 0, 900, 1200);
+              resolve(canvas.toDataURL("image/jpeg", 0.86));
+            };
+            img.onerror = function () { reject(new Error("img error")); };
+            img.src = dataUrl;
+          });
+        });
+      }
+
+      var customProjects = [];
+      var currentProject = null;
+      var lightboxImages = [];
+      var lightboxIndex = 0;
+
+      var tempCover = "";
+      var tempPages = [];
+      var busyCount = 0;
+
+      function applyLogo(src) {
+        var imgEl = document.getElementById("logoImg");
+        var phEl = document.getElementById("logoPlaceholder");
+        if (!src) {
+          imgEl.style.display = "none";
+          phEl.style.display = "inline-flex";
+          return;
+        }
+        imgEl.onload = function () {
+          imgEl.style.display = "block";
+          phEl.style.display = "none";
+        };
+        imgEl.onerror = function () {
+          imgEl.style.display = "none";
+          phEl.style.display = "inline-flex";
+        };
+        imgEl.src = src;
+      }
+
+      function escapeText(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function allProjects() {
+        return customProjects.concat(DEFAULT_PROJECTS);
+      }
+
+      function renderList() {
+        var list = allProjects();
+        var grid = document.getElementById("projectGrid");
+        document.getElementById("totalProjectsCount").textContent = list.length + " PROJECTS";
+
+        if (!list.length) {
+          grid.innerHTML = '<div class="empty-state">暂无作品，点击右上角「+ 上传作品」添加封面与 0–20 张 3:4 竖版作品图。</div>';
+          return;
+        }
+
+        var html = "";
+        for (var i = 0; i < list.length; i++) {
+          var p = list[i];
+          html +=
+            '<article class="project-card" data-id="' + escapeText(p.id) + '">' +
+              '<div class="ratio-box">' +
+                '<img src="' + p.cover + '" alt="' + escapeText(p.title) + '" />' +
+              '</div>' +
+              '<div class="card-info">' +
+                '<h2 class="card-title">' + escapeText(p.title) + '</h2>' +
+                '<span class="card-count">' + p.images.length + ' PICS</span>' +
+              '</div>' +
+              (p.desc ? '<p class="card-sub">' + escapeText(p.desc) + '</p>' : '') +
+            '</article>';
+        }
+        grid.innerHTML = html;
+      }
+
+      function openDetail(id) {
+        var list = allProjects();
+        var proj = null;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === id) {
+            proj = list[i];
+            break;
+          }
+        }
+        if (!proj) return;
+        currentProject = proj;
+
+        document.getElementById("listView").style.display = "none";
+        document.getElementById("detailView").className = "detail-view active";
+        document.getElementById("detailTitle").textContent = proj.title;
+        document.getElementById("detailDesc").textContent = proj.desc || "";
+        document.getElementById("detailCount").textContent = proj.images.length + " FRAMES · 3:4";
+
+        var isCustom = false;
+        for (var j = 0; j < customProjects.length; j++) {
+          if (customProjects[j].id === proj.id) {
+            isCustom = true;
+            break;
+          }
+        }
+        document.getElementById("deleteProjectBtn").style.display = isCustom ? "inline-block" : "none";
+
+        var gHtml = "";
+        if (proj.images.length === 0) {
+          gHtml = '<div class="empty-state">该作品当前未添加内页组图（0 张）。</div>';
+        } else {
+          for (var k = 0; k < proj.images.length; k++) {
+            var idxStr = String(k + 1);
+            if (idxStr.length < 2) idxStr = "0" + idxStr;
+            var totStr = String(proj.images.length);
+            if (totStr.length < 2) totStr = "0" + totStr;
+            gHtml +=
+              '<div class="gallery-item" data-idx="' + k + '">' +
+                '<div class="ratio-box">' +
+                  '<img src="' + proj.images[k] + '" alt="' + escapeText(proj.title) + ' - ' + (k + 1) + '" />' +
+                '</div>' +
+                '<div class="gallery-index">' + idxStr + ' / ' + totStr + '</div>' +
+              '</div>';
+          }
+        }
+        document.getElementById("galleryGrid").innerHTML = gHtml;
+        window.scrollTo(0, 0);
+      }
+
+      function closeDetail() {
+        currentProject = null;
+        document.getElementById("detailView").className = "detail-view";
+        document.getElementById("listView").style.display = "block";
+      }
+
+      function showFormError(msg) {
+        var el = document.getElementById("formErrorMsg");
+        if (!msg) {
+          el.style.display = "none";
+          el.textContent = "";
+        } else {
+          el.style.display = "block";
+          el.textContent = msg;
+        }
+      }
+
+      document.getElementById("logoInput").addEventListener("change", function (e) {
+        var files = e.target.files;
+        if (!files || !files.length) return;
+        fileToDataURL(files[0]).then(function (url) {
+          applyLogo(url);
+          return writeStore("siteLogo", url);
+        });
+        e.target.value = "";
+      });
+
+      document.getElementById("projectGrid").addEventListener("click", function (e) {
+        var node = e.target;
+        while (node && node !== document.body) {
+          if (node.className && node.className.indexOf("project-card") !== -1) {
+            openDetail(node.getAttribute("data-id"));
+            return;
+          }
+          node = node.parentNode;
+        }
+      });
+
+      document.getElementById("backBtn").addEventListener("click", closeDetail);
+
+      document.getElementById("deleteProjectBtn").addEventListener("click", function () {
+        if (!currentProject) return;
+        var kept = [];
+        for (var i = 0; i < customProjects.length; i++) {
+          if (customProjects[i].id !== currentProject.id) kept.push(customProjects[i]);
+        }
+        customProjects = kept;
+        writeStore("customProjects", customProjects).then(function () {
+          closeDetail();
+          renderList();
+        });
+      });
+
+      var modal = document.getElementById("uploadModal");
+
+      function resetForm() {
+        document.getElementById("projTitleInput").value = "";
+        document.getElementById("projDescInput").value = "";
+        document.getElementById("coverInput").value = "";
+        document.getElementById("pagesInput").value = "";
+        document.getElementById("coverPreview").innerHTML = "";
+        document.getElementById("pagesPreview").innerHTML = "";
+        var tip = document.getElementById("pagesCountTip");
+        tip.textContent = "当前已选：0 张（限定 0 - 20 张）";
+        tip.className = "form-tip";
+        showFormError("");
+        tempCover = "";
+        tempPages = [];
+        busyCount = 0;
+      }
+
+      document.getElementById("openUploadBtn").addEventListener("click", function () {
+        resetForm();
+        modal.className = "modal-backdrop open";
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", function () {
+        modal.className = "modal-backdrop";
+      });
+
+      document.getElementById("cancelModalBtn").addEventListener("click", function () {
+        modal.className = "modal-backdrop";
+      });
+
+      document.getElementById("coverInput").addEventListener("change", function (e) {
+        var files = e.target.files;
+        if (!files || !files.length) return;
+        showFormError("");
+        busyCount++;
+        cropTo3x4(files[0]).then(function (cropped) {
+          tempCover = cropped;
+          document.getElementById("coverPreview").innerHTML =
+            '<div class="preview-thumb"><img src="' + tempCover + '" alt="封面" /></div>';
+        }).catch(function () {
+          showFormError("封面图读取失败，请更换图片再试。");
+        }).then(function () {
+          busyCount = Math.max(0, busyCount - 1);
+          e.target.value = "";
+        });
+      });
+
+      document.getElementById("pagesInput").addEventListener("change", function (e) {
+        var files = e.target.files;
+        if (!files || !files.length) return;
+        showFormError("");
+        var picked = [];
+        var max = Math.min(files.length, 20);
+        for (var i = 0; i < max; i++) picked.push(files[i]);
+
+        var tip = document.getElementById("pagesCountTip");
+        tip.textContent = "正在按 3:4 竖版比例处理 " + picked.length + " 张图片...";
+        tip.className = "form-tip";
+
+        busyCount++;
+        var tasks = [];
+        for (var j = 0; j < picked.length; j++) {
+          tasks.push(cropTo3x4(picked[j]));
+        }
+
+        Promise.all(tasks).then(function (list) {
+          tempPages = list;
+          var pHtml = "";
+          for (var k = 0; k < tempPages.length; k++) {
+            pHtml += '<div class="preview-thumb"><img src="' + tempPages[k] + '" alt="内页 ' + (k + 1) + '" /></div>';
+          }
+          document.getElementById("pagesPreview").innerHTML = pHtml;
+
+          var ok = tempPages.length >= 0 && tempPages.length <= 20;
+          tip.textContent = "当前已选：" + tempPages.length + " 张（限定 0 - 20 张）";
+          tip.className = ok ? "form-tip" : "form-tip error";
+        }).catch(function () {
+          tip.textContent = "部分图片处理失败，请重新选择";
+          tip.className = "form-tip error";
+        }).then(function () {
+          busyCount = Math.max(0, busyCount - 1);
+          e.target.value = "";
+        });
+      });
+
+      document.getElementById("saveProjectBtn").addEventListener("click", function () {
+        if (busyCount > 0) {
+          showFormError("图片正在处理中，请稍等一两秒再点击发布。");
+          return;
+        }
+        var title = document.getElementById("projTitleInput").value.trim();
+        var desc = document.getElementById("projDescInput").value.trim();
+
+        if (!title) {
+          showFormError("请先填写作品名称。");
+          return;
+        }
+        if (!tempCover) {
+          showFormError("请先选择 1 张作品封面图。");
+          return;
+        }
+        if (tempPages.length < 0 || tempPages.length > 20) {
+          showFormError("内页图片需为 0 至 20 张（当前已选 " + tempPages.length + " 张）。");
+          return;
+        }
+
+        showFormError("");
+        var newItem = {
+          id: "proj-" + Date.now(),
+          title: title,
+          desc: desc,
+          cover: tempCover,
+          images: tempPages
+        };
+
+        customProjects.unshift(newItem);
+        writeStore("customProjects", customProjects).then(function () {
+          modal.className = "modal-backdrop";
+          closeDetail();
+          renderList();
+        });
+      });
+
+      var lightbox = document.getElementById("lightbox");
+      function renderLightbox() {
+        document.getElementById("lightboxImg").src = lightboxImages[lightboxIndex];
+        document.getElementById("lightboxCounter").textContent = (lightboxIndex + 1) + " / " + lightboxImages.length;
+      }
+
+      document.getElementById("galleryGrid").addEventListener("click", function (e) {
+        if (!currentProject || !currentProject.images.length) return;
+        var node = e.target;
+        while (node && node !== document.body) {
+          if (node.className && node.className.indexOf("gallery-item") !== -1) {
+            lightboxImages = currentProject.images;
+            lightboxIndex = Number(node.getAttribute("data-idx")) || 0;
+            renderLightbox();
+            lightbox.className = "lightbox open";
+            return;
+          }
+          node = node.parentNode;
+        }
+      });
+
+      document.getElementById("prevImgBtn").addEventListener("click", function () {
+        if (!lightboxImages.length) return;
+        lightboxIndex = (lightboxIndex - 1 + lightboxImages.length) % lightboxImages.length;
+        renderLightbox();
+      });
+
+      document.getElementById("nextImgBtn").addEventListener("click", function () {
+        if (!lightboxImages.length) return;
+        lightboxIndex = (lightboxIndex + 1) % lightboxImages.length;
+        renderLightbox();
+      });
+
+      document.getElementById("closeLightboxBtn").addEventListener("click", function () {
+        lightbox.className = "lightbox";
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (lightbox.className.indexOf("open") === -1) return;
+        if (e.key === "Escape") lightbox.className = "lightbox";
+        if (e.key === "ArrowLeft") document.getElementById("prevImgBtn").click();
+        if (e.key === "ArrowRight") document.getElementById("nextImgBtn").click();
+      });
+
+      readStore("siteLogo").then(function (savedLogo) {
+        if (savedLogo) {
+          applyLogo(savedLogo);
+        } else {
+          var probe = new Image();
+          probe.onload = function () { applyLogo("logo.png"); };
+          probe.onerror = function () { applyLogo(""); };
+          probe.src = "logo.png";
+        }
+        return readStore("customProjects");
+      }).then(function (savedProjs) {
+        if (Array.isArray(savedProjs)) {
+          customProjects = savedProjs;
+        }
+        renderList();
+      });
+    })();
+  </script>
+</body>
+</html>
