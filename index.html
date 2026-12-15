@@ -118,16 +118,17 @@
       width: 100%;
       aspect-ratio: 3 / 4;
       background: #FAFAFA;
+      border: 1px solid #F2F2F2;
       overflow: hidden;
     }
     .ratio-3-4 img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
-      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .card:hover .ratio-3-4 img { transform: scale(1.025); }
+    .card:hover .ratio-3-4 img { transform: scale(1.02); }
     .card-meta {
       margin-top: 14px;
       display: flex;
@@ -219,11 +220,12 @@
       aspect-ratio: 3 / 4;
       max-width: 90vw;
       background: #FAFAFA;
+      border: 1px solid #EAEAEA;
     }
     .lightbox-box img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
     }
     .lightbox-ctrl {
@@ -269,7 +271,7 @@
   <header>
     <div class="header-inner">
       <a class="brand-link" id="homeLink">
-        <img id="brandImg" class="brand-img" src="" alt="Logo" />
+        <img id="brandImg" class="brand-img" src="" alt="公司Logo" />
         <span id="brandText" class="brand-text">DESIGN ARCHIVE</span>
       </a>
 
@@ -321,15 +323,24 @@
 
   <script>
     (function () {
-      // 支持静态图（如 "公司logo.png"）或动态 GIF（如 "logo.gif"）；留空则自动尝试 logo.gif / logo.png / 公司logo.png
-      var SITE_LOGO = "公司logo.png";
+      // 支持静态图片（如 "images/公司logo.png"）或动态 GIF（如 "images/logo.gif"）
+      // 代码会自动在根路径与 images/ 相对路径之间兜底匹配
+      var SITE_LOGO_CANDIDATES = [
+        "images/公司logo.png",
+        "公司logo.png",
+        "images/logo.gif",
+        "logo.gif",
+        "images/logo.png",
+        "logo.png"
+      ];
 
+      // 案例名称请改 "title"，案例介绍请改 "desc"
       var PROJECTS = [
         {
           "id": "logo-01",
           "category": "logo",
-          "title": "01 / Logo 设计案例 01",
-          "desc": "品牌标志设计与视觉规范展示",
+          "title": "未艾木作logo|静听木语",
+          "desc": "“静听木语，方知未艾。”为「未艾木作」全屋定制打造品牌视觉时，我们不想只停留在冰冷的板材与工艺，而是想还原木头本身的生命力——它在山林间静默生长，最终在家里，陪人度过漫长岁月。",
           "cover": "images/logo/logo1/2画板 1@3x-100.jpg",
           "images": [
             "images/logo/logo1/2画板 2@3x-100.jpg",
@@ -377,29 +388,55 @@
       var lbList = [];
       var lbIdx = 0;
 
+      // 生成候选路径（兼容 index.html 放在仓库根目录或 images/ 目录内）
+      function getPathCandidates(rawPath) {
+        if (!rawPath) return [];
+        var clean = String(rawPath).replace(/^\/+/, "");
+        var list = [clean];
+        if (clean.indexOf("images/") === 0) {
+          list.push(clean.slice("images/".length));
+        } else {
+          list.push("images/" + clean);
+        }
+        return list;
+      }
+
+      // 绑定带自动路径回退的图片加载
+      window.attachSmartImg = function (imgEl, rawPath) {
+        var candidates = getPathCandidates(rawPath);
+        if (!candidates.length) return;
+        var idx = 0;
+        function tryLoad() {
+          if (idx >= candidates.length) return;
+          var nextSrc = candidates[idx++];
+          imgEl.onerror = function () {
+            tryLoad();
+          };
+          imgEl.src = nextSrc;
+        }
+        tryLoad();
+      };
+
+      // 加载顶部公司 Logo（支持静态图与动态 GIF）
       var brandImg = document.getElementById("brandImg");
       var brandText = document.getElementById("brandText");
 
       function loadBrandLogo() {
-        var candidates = [];
-        if (SITE_LOGO && String(SITE_LOGO).trim()) {
-          candidates.push(String(SITE_LOGO).trim());
-        }
-        candidates.push("logo.gif", "logo.png", "公司logo.png");
-
         var idx = 0;
         function tryNext() {
-          if (idx >= candidates.length) {
+          if (idx >= SITE_LOGO_CANDIDATES.length) {
             brandImg.style.display = "none";
             brandText.style.display = "inline-block";
             return;
           }
-          var src = candidates[idx++];
+          var src = SITE_LOGO_CANDIDATES[idx++];
           brandImg.onload = function () {
             brandImg.style.display = "block";
             brandText.style.display = "none";
           };
-          brandImg.onerror = function () { tryNext(); };
+          brandImg.onerror = function () {
+            tryNext();
+          };
           brandImg.src = src;
         }
         tryNext();
@@ -417,6 +454,14 @@
         return PROJECTS.filter(function (p) {
           return currentCat === "all" || p.category === currentCat;
         });
+      }
+
+      function bindAllLazyImgs(container) {
+        var imgs = container.querySelectorAll("img[data-src]");
+        for (var i = 0; i < imgs.length; i++) {
+          var el = imgs[i];
+          window.attachSmartImg(el, el.getAttribute("data-src"));
+        }
       }
 
       function renderGrid() {
@@ -437,7 +482,7 @@
           var tag = TAG_NAMES[p.category] || "";
           h +=
             '<article class="card" data-id="' + esc(p.id) + '">' +
-              '<div class="ratio-3-4"><img src="' + esc(p.cover) + '" alt="' + esc(p.title) + '" loading="lazy" /></div>' +
+              '<div class="ratio-3-4"><img data-src="' + esc(p.cover) + '" alt="' + esc(p.title) + '" loading="lazy" /></div>' +
               '<div class="card-meta">' +
                 '<span class="card-title">' + esc(p.title) + '</span>' +
                 '<span class="card-tag">' + tag + ' · ' + imgs.length + 'P</span>' +
@@ -446,6 +491,7 @@
             '</article>';
         }
         grid.innerHTML = h;
+        bindAllLazyImgs(grid);
       }
 
       function openDetail(id) {
@@ -475,11 +521,12 @@
             if (totStr.length < 2) totStr = "0" + totStr;
             h +=
               '<div class="gallery-item" data-id="' + esc(p.id) + '" data-i="' + j + '">' +
-                '<div class="ratio-3-4"><img src="' + esc(imgs[j]) + '" alt="" loading="lazy" /></div>' +
+                '<div class="ratio-3-4"><img data-src="' + esc(imgs[j]) + '" alt="" loading="lazy" /></div>' +
                 '<div class="gallery-idx">' + idxStr + ' / ' + totStr + '</div>' +
               '</div>';
           }
           g.innerHTML = h;
+          bindAllLazyImgs(g);
         }
         window.scrollTo(0, 0);
       }
@@ -523,7 +570,8 @@
 
       var lb = document.getElementById("lightbox");
       function drawLb() {
-        document.getElementById("lbImg").src = lbList[lbIdx];
+        var lbImgEl = document.getElementById("lbImg");
+        window.attachSmartImg(lbImgEl, lbList[lbIdx]);
         document.getElementById("lbNum").textContent = (lbIdx + 1) + " / " + lbList.length;
       }
 
