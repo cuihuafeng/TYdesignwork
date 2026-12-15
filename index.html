@@ -203,6 +203,7 @@
       font-size: 13px;
       color: #767676;
       max-width: 680px;
+      white-space: pre-line;
     }
     .gallery-grid {
       display: grid;
@@ -399,8 +400,8 @@
         {
           "id": "logo-01",
           "category": "logo",
-          "title": "01 / Logo 设计案例 01",
-          "desc": "品牌标志设计与视觉规范展示",
+          "title": "未艾木作|静听木语，方知未艾",
+          "desc": "“静听木语，方知未艾。”\n为「未艾木作」全屋定制打造品牌视觉时，我们不想只停留在冰冷的板材与工艺，而是想还原木头本身的生命力——它在山林间静默生长，最终在家里，陪人度过漫长岁月。",
           "cover": "images/logo/logo1/2画板 1@3x-100.jpg",
           "images": [
             "images/logo/logo1/2画板 2@3x-100.jpg",
@@ -414,6 +415,20 @@
             "images/logo/logo1/2画板 10@3x-100.jpg",
             "images/logo/logo1/2画板 11@3x-100.jpg",
             "images/logo/logo1/2画板 12@3x-100.jpg"
+          ]
+        },
+        {
+          "id": "logo-02",
+          "category": "logo",
+          "title": "02 / Logo 设计案例 02",
+          "desc": "在这里补充 Logo2 的品牌故事或设计说明",
+          "cover": "images/logo/logo2/66画板 1@3x-100.jpg",
+          "images": [
+            "images/logo/logo2/66画板 2@3x-100.jpg",
+            "images/logo/logo2/66画板 3@3x-100.jpg",
+            "images/logo/logo2/66画板 4@3x-100.jpg",
+            "images/logo/logo2/66画板 5@3x-100.jpg",
+            "images/logo/logo2/66画板 6@3x-100.jpg"
           ]
         },
         {
@@ -460,7 +475,6 @@
         return list;
       }
 
-      // 优先加载首选路径，仅在首选加载失败时才回退到备选路径，减少手机端多余请求
       window.attachSmartImg = function (imgEl, rawPath, eager) {
         var candidates = getPathCandidates(rawPath);
         if (!candidates.length) return;
@@ -554,7 +568,6 @@
             '</article>';
         }
         grid.innerHTML = h;
-        // 封面图全部设为优先立即加载
         bindImgsInContainer(grid, list.length);
       }
 
@@ -590,7 +603,6 @@
               '</div>';
           }
           g.innerHTML = h;
-          // 详情页前 3 张优先立即加载，其余随滑动懒加载，减轻手机首屏并发压力
           bindImgsInContainer(g, 3);
         }
         window.scrollTo(0, 0);
