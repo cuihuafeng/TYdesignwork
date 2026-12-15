@@ -702,4 +702,134 @@
         e.preventDefault();
         var thumb = e.target.closest ? e.target.closest(".thumb") : null;
         var allT = pagesThumbsBox.querySelectorAll(".thumb");
-        for (var i = 0
+        for (var i = 0; i < allT.length; i++) allT[i].classList.remove("drag-over");
+        if (thumb) thumb.classList.add("drag-over");
+      });
+
+      pagesThumbsBox.addEventListener("drop", function (e) {
+        e.preventDefault();
+        var targetThumb = e.target.closest ? e.target.closest(".thumb") : null;
+        var allT = pagesThumbsBox.querySelectorAll(".thumb");
+        for (var i = 0; i < allT.length; i++) allT[i].classList.remove("drag-over", "dragging");
+        if (!targetThumb) return;
+        var toIdx = Number(targetThumb.getAttribute("data-idx"));
+        var fromIdx = dragFromIdx;
+        if ((fromIdx === null || isNaN(fromIdx)) && e.dataTransfer) {
+          fromIdx = Number(e.dataTransfer.getData("text/plain"));
+        }
+        movePageItem(fromIdx, toIdx);
+        dragFromIdx = null;
+      });
+
+      pagesThumbsBox.addEventListener("dragend", function () {
+        var allT = pagesThumbsBox.querySelectorAll(".thumb");
+        for (var i = 0; i < allT.length; i++) allT[i].classList.remove("drag-over", "dragging");
+        dragFromIdx = null;
+      });
+
+      document.getElementById("saveBtn").addEventListener("click", function () {
+        if (working > 0) return showErr("图片处理中，请稍候...");
+        var title = document.getElementById("titleInput").value.trim();
+        var desc = document.getElementById("descInput").value.trim();
+        if (!title) return showErr("请填写作品名称");
+        if (!draftCover) return showErr("请选择 1 张封面图");
+        if (draftPages.length < 0 || draftPages.length > 20) return showErr("内页数量需为 0 - 20 张");
+
+        if (editingId) {
+          for (var i = 0; i < projects.length; i++) {
+            if (projects[i].id === editingId) {
+              projects[i].title = title;
+              projects[i].desc = desc;
+              projects[i].cover = draftCover;
+              projects[i].images = draftPages.slice();
+              break;
+            }
+          }
+          var savedId = editingId;
+          setVal("projects", projects).then(function () {
+            closeModal();
+            renderGrid();
+            openDetail(savedId);
+          });
+        } else {
+          projects.unshift({
+            id: "p-" + Date.now(),
+            title: title,
+            desc: desc,
+            cover: draftCover,
+            images: draftPages.slice()
+          });
+          setVal("projects", projects).then(function () {
+            closeModal();
+            renderGrid();
+          });
+        }
+      });
+
+      document.getElementById("projGrid").addEventListener("click", function (e) {
+        var el = e.target;
+        while (el && el !== document.body) {
+          if (el.className === "card") return openDetail(el.getAttribute("data-id"));
+          el = el.parentNode;
+        }
+      });
+
+      document.getElementById("backBtn").addEventListener("click", function () {
+        activeProj = null;
+        document.getElementById("detailView").style.display = "none";
+        document.getElementById("listView").style.display = "block";
+      });
+
+      document.getElementById("delBtn").addEventListener("click", function () {
+        if (!activeProj) return;
+        projects = projects.filter(function (x) { return x.id !== activeProj.id; });
+        setVal("projects", projects).then(function () {
+          document.getElementById("backBtn").click();
+          renderGrid();
+        });
+      });
+
+      var lb = document.getElementById("lightbox");
+      function drawLb() {
+        document.getElementById("lbImg").src = lbList[lbIdx];
+        document.getElementById("lbNum").textContent = (lbIdx + 1) + " / " + lbList.length;
+      }
+
+      document.getElementById("galleryGrid").addEventListener("click", function (e) {
+        if (!activeProj || !activeProj.images.length) return;
+        var el = e.target;
+        while (el && el !== document.body) {
+          if (el.className === "gallery-item") {
+            lbList = activeProj.images;
+            lbIdx = Number(el.getAttribute("data-i")) || 0;
+            drawLb();
+            lb.className = "lightbox open";
+            return;
+          }
+          el = el.parentNode;
+        }
+      });
+
+      document.getElementById("prevBtn").addEventListener("click", function () {
+        lbIdx = (lbIdx - 1 + lbList.length) % lbList.length;
+        drawLb();
+      });
+      document.getElementById("nextBtn").addEventListener("click", function () {
+        lbIdx = (lbIdx + 1) % lbList.length;
+        drawLb();
+      });
+      document.getElementById("closeLbBtn").addEventListener("click", function () {
+        lb.className = "lightbox";
+      });
+
+      getVal("logo").then(function (u) {
+        if (u) setLogo(u);
+        return getVal("projects");
+      }).then(function (list) {
+        if (Array.isArray(list)) projects = list;
+        renderGrid();
+      });
+    })();
+  </script>
+</body>
+</html>
