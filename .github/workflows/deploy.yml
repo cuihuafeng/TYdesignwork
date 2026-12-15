@@ -1,0 +1,137 @@
+name: Auto Build Portfolio and Deploy
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Generate projects-data.js from images folder
+        run: |
+          python3 - << 'EOF'
+          import os, re, json
+
+          IMG_EXTS = (".jpg", ".jpeg", ".png", ".webp", ".gif")
+
+          # 保留你已写好的默认标题与介绍；若文件夹内放了 info.txt，会自动以 info.txt 为准
+          DEFAULTS = {
+              "logo1": (
+                  "未艾木作|静听木语，方知未艾",
+                  "“静听木语，方知未艾。”\n为「未艾木作」全屋定制打造品牌视觉时，我们不想只停留在冰冷的板材与工艺，而是想还原木头本身的生命力——它在山林间静默生长，最终在家里，陪人度过漫长岁月。"
+              ),
+              "logo2": (
+                  "栖厘艺术木作|万物有序，栖心有厘",
+                  "栖厘，不仅是一个品牌名，更是一种生活态度。我们为品牌确立了核心关键词：内敛、稳重、现代东方、艺术美学。旨在为追求高品质生活的客户，打造兼具实用与审美的理想居所。"
+              ),
+              "site1": (
+                  "上海物一设计|工地形象升级",
+                  "橄榄绿，沉淀出高端私宅的克制、秩序与专业底气；\n活力橙，注入工艺细节的聚焦感与新家的温暖活力。\n从“倾听生活，而非定式”的户外围挡，到横平竖直的走廊与入户门保护；从透明清晰的6S管理展板，到每一块精准落位的施工方正线与现场提示牌……我们把原本杂乱的施工现场，变成了让业主推门就安心的“信任展场”。"
+              )
+          }
+
+          def nat_key(s):
+              return [int(t) if t.isdigit() else t.lower() for t in re.split(r'(\d+)', s)]
+
+          def read_info(folder_path, folder_name, cat):
+              info_file = os.path.join(folder_path, "info.txt")
+              if os.path.isfile(info_file):
+                  raw = ""
+                  for enc in ("utf-8-sig", "utf-8", "gbk"):
+                      try:
+                          with open(info_file, "r", encoding=enc) as f:
+                              raw = f.read()
+                          break
+                      except Exception:
+                          continue
+                  lines = [line.rstrip() for line in raw.splitlines()]
+                  while lines and not lines[0].strip():
+                      lines.pop(0)
+                  if lines:
+                      title = lines[0].strip()
+                      desc = "\n".join(lines[1:]).strip()
+                      return title, desc
+              if folder_name in DEFAULTS:
+                  return DEFAULTS[folder_name]
+              prefix = "Logo 设计案例" if cat == "logo" else "工地形象升级案例"
+              return f"{prefix} · {folder_name}", ""
+
+          projects = []
+          for cat in ("logo", "site"):
+              cat_dir = os.path.join("images", cat)
+              if not os.path.isdir(cat_dir):
+                  continue
+              subfolders = sorted(
+                  [d for d in os.listdir(cat_dir) if os.path.isdir(os.path.join(cat_dir, d)) and not d.startswith(".")],
+                  key=nat_key
+              )
+              for idx, folder in enumerate(subfolders, 1):
+                  folder_path = os.path.join(cat_dir, folder)
+                  files = sorted(
+                      [f for f in os.listdir(folder_path) if os.path.isfile(os.path.join(folder_path, f)) and f.lower().endswith(IMG_EXTS) and not f.startswith(".")],
+                      key=nat_key
+                  )
+                  if not files:
+                      continue
+
+                  # 优先找文件名以 cover 或 封面 开头的图做封面，否则自动取排序第 1 张
+                  cover_file = None
+                  for f in files:
+                      stem = os.path.splitext(f)[0].lower()
+                      if stem.startswith("cover") or stem.startswith("封面"):
+                          cover_file = f
+                          break
+                  if cover_file:
+                      rest = [f for f in files if f != cover_file]
+                  else:
+                      cover_file = files[0]
+                      rest = files[1:]
+
+                  if not rest:
+                      rest = [cover_file]
+
+                  title, desc = read_info(folder_path, folder, cat)
+                  base = f"images/{cat}/{folder}"
+                  projects.append({
+                      "id": f"{cat}-{folder}",
+                      "category": cat,
+                      "title": title,
+                      "desc": desc,
+                      "cover": f"{base}/{cover_file}",
+                      "images": [f"{base}/{f}" for f in rest]
+                  })
+
+          with open("projects-data.js", "w", encoding="utf-8") as out:
+              out.write("window.PROJECTS = " + json.dumps(projects, ensure_ascii=False, indent=2) + ";\n")
+
+          print(f"Generated projects-data.js with {len(projects)} projects.")
+          EOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
