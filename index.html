@@ -3,104 +3,124 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>工地形象作品集</title>
+  <title>品牌与工地形象作品集 · PORTFOLIO</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: #FFFFFF;
       color: #181818;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
       line-height: 1.6;
+      letter-spacing: 0.02em;
     }
+
+    /* 顶部极简导航 */
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: #FFFFFF;
+      background: rgba(255, 255, 255, 0.96);
       border-bottom: 1px solid #EAEAEA;
     }
     .header-inner {
-      max-width: 1320px;
+      max-width: 1360px;
       margin: 0 auto;
-      padding: 18px 28px;
+      padding: 20px 32px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      gap: 20px;
     }
-    .logo-label {
+    .brand-link {
       display: inline-flex;
       align-items: center;
-      cursor: pointer;
+      text-decoration: none;
+      color: #181818;
       min-height: 36px;
+      cursor: pointer;
     }
-    .logo-label input {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-      pointer-events: none;
-    }
-    .logo-img {
+    .brand-img {
       max-height: 38px;
       max-width: 180px;
       object-fit: contain;
       display: none;
     }
-    .logo-ph {
+    .brand-text {
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+    }
+
+    /* 两大分类切换栏 */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 1.5px solid transparent;
+      padding: 4px 0;
       font-size: 13px;
-      padding: 6px 12px;
-      border: 1px dashed #CCCCCC;
-      color: #181818;
-    }
-    .logo-ph span { color: #767676; font-size: 11px; margin-left: 6px; }
-    .btn {
-      background: #FFFFFF;
-      color: #181818;
-      border: 1px solid #181818;
-      padding: 8px 16px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .btn:hover { background: #181818; color: #FFFFFF; }
-    .btn-sub {
-      background: #FFFFFF;
       color: #767676;
-      border: 1px solid #E5E5E5;
-      padding: 8px 14px;
-      font-size: 12px;
+      letter-spacing: 0.06em;
       cursor: pointer;
+      transition: all 0.2s ease;
     }
-    .btn-sub:hover { color: #181818; border-color: #181818; }
+    .tab-btn:hover {
+      color: #181818;
+    }
+    .tab-btn.active {
+      color: #181818;
+      font-weight: 500;
+      border-bottom-color: #181818;
+    }
+
+    /* 主体区域 */
     main {
-      max-width: 1320px;
+      max-width: 1360px;
       margin: 0 auto;
-      padding: 48px 28px 88px;
+      padding: 48px 32px 96px;
     }
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       padding-bottom: 18px;
-      margin-bottom: 40px;
+      margin-bottom: 44px;
       border-bottom: 1px solid #EAEAEA;
     }
-    .top-bar h1 { font-size: 20px; font-weight: 400; }
-    .top-bar .meta { font-size: 12px; color: #767676; }
+    .top-bar h1 {
+      font-size: 20px;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+    }
+    .top-bar .meta {
+      font-size: 12px;
+      color: #767676;
+      letter-spacing: 0.06em;
+    }
+
+    /* 作品网格 */
     .grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 48px 32px;
+      gap: 52px 34px;
     }
     .empty {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 72px 20px;
+      padding: 80px 20px;
       border: 1px dashed #EAEAEA;
       color: #767676;
       font-size: 13px;
     }
-    .card { cursor: pointer; }
+    .card {
+      cursor: pointer;
+    }
+    /* 严格 3:4 竖版比例 */
     .ratio-3-4 {
       width: 100%;
       aspect-ratio: 3 / 4;
@@ -112,24 +132,44 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .card:hover .ratio-3-4 img {
+      transform: scale(1.025);
     }
     .card-meta {
       margin-top: 14px;
       display: flex;
       justify-content: space-between;
+      align-items: baseline;
       gap: 12px;
     }
-    .card-title { font-size: 14px; font-weight: 500; }
-    .card-num { font-size: 12px; color: #999999; white-space: nowrap; }
-    .card-desc { font-size: 12px; color: #767676; margin-top: 4px; }
+    .card-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #181818;
+    }
+    .card-tag {
+      font-size: 11px;
+      color: #999999;
+      white-space: nowrap;
+      letter-spacing: 0.05em;
+    }
+    .card-desc {
+      font-size: 12px;
+      color: #767676;
+      margin-top: 4px;
+    }
+
+    /* 详情内页 */
     #detailView { display: none; }
     .detail-head {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 16px;
-      padding-bottom: 20px;
-      margin-bottom: 36px;
+      padding-bottom: 22px;
+      margin-bottom: 40px;
       border-bottom: 1px solid #EAEAEA;
     }
     .back-link {
@@ -138,130 +178,41 @@
       color: #767676;
       font-size: 13px;
       cursor: pointer;
-      margin-bottom: 12px;
-      display: block;
+      margin-bottom: 14px;
+      display: inline-block;
+      letter-spacing: 0.04em;
     }
     .back-link:hover { color: #181818; }
-    .detail-title { font-size: 21px; font-weight: 400; margin-bottom: 6px; }
-    .detail-desc { font-size: 13px; color: #767676; }
+    .detail-cat {
+      font-size: 11px;
+      color: #999999;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+    .detail-title {
+      font-size: 22px;
+      font-weight: 400;
+      margin-bottom: 6px;
+    }
+    .detail-desc {
+      font-size: 13px;
+      color: #767676;
+      max-width: 680px;
+    }
     .gallery-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 32px;
+      gap: 34px;
     }
-    .gallery-item { position: relative; cursor: zoom-in; }
-    .gallery-idx { font-size: 11px; color: #999999; margin-top: 8px; }
-    .modal {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(255, 255, 255, 0.97);
-      display: none;
-      justify-content: center;
-      align-items: flex-start;
-      overflow-y: auto;
-      padding: 40px 18px;
+    .gallery-item { cursor: zoom-in; }
+    .gallery-idx {
+      font-size: 11px;
+      color: #A0A0A0;
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
     }
-    .modal.open { display: flex; }
-    .modal-box {
-      width: 100%;
-      max-width: 640px;
-      background: #FFFFFF;
-      border: 1px solid #EAEAEA;
-      padding: 32px;
-    }
-    .modal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 14px;
-      margin-bottom: 24px;
-      border-bottom: 1px solid #EAEAEA;
-    }
-    .modal-top h2 { font-size: 16px; font-weight: 500; }
-    .x-btn { background: none; border: none; font-size: 22px; color: #767676; cursor: pointer; }
-    .field { margin-bottom: 20px; }
-    .field label, .field .lbl { display: block; font-size: 12px; margin-bottom: 8px; }
-    .field input[type="text"] {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #EAEAEA;
-      font-size: 13px;
-      color: #181818;
-    }
-    .drop-lbl {
-      display: block;
-      padding: 20px;
-      border: 1px dashed #CCCCCC;
-      background: #FAFAFA;
-      text-align: center;
-      font-size: 12px;
-      color: #767676;
-      cursor: pointer;
-    }
-    .drop-lbl input {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-      pointer-events: none;
-    }
-    .thumbs {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .thumb {
-      position: relative;
-      aspect-ratio: 3 / 4;
-      border: 1px solid #EAEAEA;
-      background: #FAFAFA;
-      overflow: hidden;
-      cursor: grab;
-      user-select: none;
-    }
-    .thumb:active { cursor: grabbing; }
-    .thumb.no-drag { cursor: default; }
-    .thumb.dragging { opacity: 0.45; border-color: #181818; }
-    .thumb.drag-over { outline: 2px solid #181818; }
-    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-    .thumb-order {
-      position: absolute;
-      left: 0;
-      top: 0;
-      background: rgba(24, 24, 24, 0.78);
-      color: #FFFFFF;
-      font-size: 10px;
-      padding: 2px 6px;
-      line-height: 1.2;
-      pointer-events: none;
-    }
-    .thumb-rm {
-      position: absolute;
-      right: 0;
-      top: 0;
-      background: rgba(255, 255, 255, 0.92);
-      color: #181818;
-      border: none;
-      font-size: 12px;
-      width: 20px;
-      height: 20px;
-      line-height: 20px;
-      text-align: center;
-      cursor: pointer;
-    }
-    .thumb-rm:hover { background: #181818; color: #FFFFFF; }
-    .tip { font-size: 12px; color: #767676; margin-top: 6px; }
-    .err { font-size: 12px; color: #B91C1C; margin-top: 8px; display: none; }
-    .modal-foot {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      padding-top: 18px;
-      margin-top: 24px;
-      border-top: 1px solid #EAEAEA;
-    }
+
+    /* 大图查看器 */
     .lightbox {
       position: fixed;
       inset: 0;
@@ -274,45 +225,79 @@
       padding: 24px;
     }
     .lightbox.open { display: flex; }
-    .lightbox-box { height: 78vh; aspect-ratio: 3 / 4; max-width: 90vw; background: #FAFAFA; }
-    .lightbox-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .lightbox-box {
+      height: 80vh;
+      aspect-ratio: 3 / 4;
+      max-width: 90vw;
+      background: #FAFAFA;
+    }
+    .lightbox-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
     .lightbox-ctrl {
-      margin-top: 16px;
+      margin-top: 18px;
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 28px;
       font-size: 12px;
       color: #767676;
     }
-    .lightbox-ctrl button { background: none; border: none; color: #181818; font-size: 12px; cursor: pointer; }
-    @media (max-width: 900px) {
-      .grid, .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 36px 20px; }
+    .lightbox-ctrl button {
+      background: none;
+      border: none;
+      color: #181818;
+      font-size: 12px;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+    }
+
+    footer {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 28px 32px;
+      border-top: 1px solid #EAEAEA;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #A8A8A8;
+      letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 960px) {
+      .grid, .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 36px 22px; }
     }
     @media (max-width: 600px) {
-      .header-inner, main { padding-left: 18px; padding-right: 18px; }
-      .grid, .gallery-grid { grid-template-columns: 1fr; gap: 32px; }
-      .thumbs { grid-template-columns: repeat(4, 1fr); }
-      .modal-box { padding: 22px 18px; }
+      .header-inner, main, footer { padding-left: 20px; padding-right: 20px; }
+      .grid, .gallery-grid { grid-template-columns: 1fr; gap: 36px; }
+      .nav-tabs { gap: 18px; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="header-inner">
-      <label class="logo-label">
-        <img id="logoImg" class="logo-img" alt="Logo" />
-        <span id="logoPh" class="logo-ph">LOGO<span>+ 上传标识</span></span>
-        <input type="file" id="logoInput" accept="image/*" />
-      </label>
-      <button type="button" class="btn" id="openModalBtn">+ 上传作品</button>
+      <a class="brand-link" id="homeLink">
+        <img id="brandImg" class="brand-img" src="logo.png" alt="Logo" />
+        <span id="brandText" class="brand-text">DESIGN ARCHIVE</span>
+      </a>
+
+      <!-- 分类切换：全部 / Logo / 工地形象 -->
+      <nav class="nav-tabs" id="navTabs">
+        <button type="button" class="tab-btn active" data-cat="all">全部作品</button>
+        <button type="button" class="tab-btn" data-cat="logo">Logo 设计</button>
+        <button type="button" class="tab-btn" data-cat="site">工地形象</button>
+      </nav>
     </div>
   </header>
 
   <main>
     <section id="listView">
       <div class="top-bar">
-        <h1>工地形象作品集</h1>
-        <span class="meta" id="projCount">0 PROJECTS</span>
+        <h1 id="pageHeading">全部作品档案</h1>
+        <span class="meta" id="projCount">0 WORKS</span>
       </div>
       <div class="grid" id="projGrid"></div>
     </section>
@@ -321,57 +306,20 @@
       <div class="detail-head">
         <div>
           <button type="button" class="back-link" id="backBtn">← 返回作品列表</button>
+          <div class="detail-cat" id="dCat"></div>
           <h2 class="detail-title" id="dTitle"></h2>
           <p class="detail-desc" id="dDesc"></p>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span class="meta" id="dCount"></span>
-          <button type="button" class="btn-sub" id="editBtn" style="display:none;">编辑作品</button>
-          <button type="button" class="btn-sub" id="delBtn" style="display:none;">删除</button>
-        </div>
+        <span class="meta" id="dCount"></span>
       </div>
       <div class="gallery-grid" id="galleryGrid"></div>
     </section>
   </main>
 
-  <div class="modal" id="uploadModal">
-    <div class="modal-box">
-      <div class="modal-top">
-        <h2 id="modalTitle">上传作品（3:4 竖版比例）</h2>
-        <button type="button" class="x-btn" id="closeModalBtn">×</button>
-      </div>
-      <div class="field">
-        <label for="titleInput">作品名称</label>
-        <input type="text" id="titleInput" placeholder="输入项目或作品名称" />
-      </div>
-      <div class="field">
-        <label for="descInput">作品简介（选填）</label>
-        <input type="text" id="descInput" placeholder="输入简短说明" />
-      </div>
-      <div class="field">
-        <span class="lbl">1. 封面图（1 张，自动裁切为 3:4 竖版）</span>
-        <label class="drop-lbl">
-          点击选择或重新上传封面图片
-          <input type="file" id="coverInput" accept="image/*" />
-        </label>
-        <div class="thumbs" id="coverThumbs"></div>
-      </div>
-      <div class="field">
-        <span class="lbl">2. 内页组图（限定 0 - 20 张，自动裁切为 3:4 竖版，可拖拽调序与单项删除）</span>
-        <label class="drop-lbl">
-          点击选择或重新上传内页图片（最多 20 张，支持多选与追加）
-          <input type="file" id="pagesInput" accept="image/*" multiple />
-        </label>
-        <div class="tip" id="pagesTip">当前已选：0 张（限定 0 - 20 张 · 拖动缩略图调序 · 点 × 单项删除）</div>
-        <div class="thumbs" id="pagesThumbs"></div>
-      </div>
-      <div class="err" id="errBox"></div>
-      <div class="modal-foot">
-        <button type="button" class="btn-sub" id="cancelBtn">取消</button>
-        <button type="button" class="btn" id="saveBtn">确认发布</button>
-      </div>
-    </div>
-  </div>
+  <footer>
+    <span>BRAND &amp; SITE IDENTITY ARCHIVE</span>
+    <span>ALL VISUALS IN 3:4 FORMAT</span>
+  </footer>
 
   <div class="lightbox" id="lightbox">
     <div class="lightbox-box"><img id="lbImg" src="" alt="" /></div>
@@ -379,102 +327,68 @@
       <button type="button" id="prevBtn">← 上一张</button>
       <span id="lbNum">1 / 1</span>
       <button type="button" id="nextBtn">下一张 →</button>
-      <button type="button" id="closeLbBtn">关闭</button>
+      <button type="button" id="closeLbBtn">关闭 [ESC]</button>
     </div>
   </div>
 
   <script>
     (function () {
-      var DB_NAME = "SiteArchive_v4";
-      var STORE = "items";
-      var mem = { logo: null, projects: [] };
-      var projects = [];
-      var activeProj = null;
-      var editingId = null;
+      // =====================================================================
+      // 【仓库作品配置区】
+      // category 只能填 "logo"（Logo设计） 或 "site"（工地形象）
+      // cover 填封面图相对路径；images 填内页图片路径数组（0 - 20 张）
+      // =====================================================================
+      var PROJECTS = [
+        {
+          id: "logo-01",
+          category: "logo",
+          title: "01 / 未艾木作全屋定制 · 品牌标志设计",
+          desc: "以自然年轮与舒展枝干勾勒东方原木温度，建立克制且具生命力的品牌识别。",
+          cover: "images/logo/l01-cover.jpg",
+          images: [
+            "images/logo/l01-01.jpg",
+            "images/logo/l01-02.jpg"
+          ]
+        },
+        {
+          id: "site-01",
+          category: "site",
+          title: "01 / 上海物一设计 · 精工工地形象升级",
+          desc: "橄榄绿搭配活力橙全触点标准化落地，将施工现场转化为有序透明的信任展场。",
+          cover: "images/site/s01-cover.jpg",
+          images: [
+            "images/site/s01-01.jpg",
+            "images/site/s01-02.jpg"
+          ]
+        }
+      ];
+
+      var CATEGORY_LABELS = {
+        all: "全部作品档案",
+        logo: "Logo 设计档案",
+        site: "工地形象档案"
+      };
+
+      var TAG_NAMES = {
+        logo: "LOGO DESIGN",
+        site: "SITE IDENTITY"
+      };
+
+      var currentCat = "all";
       var lbList = [];
       var lbIdx = 0;
-      var draftCover = "";
-      var draftPages = [];
-      var working = 0;
-      var dragFromIdx = null;
 
-      function openDb() {
-        return new Promise(function (resolve, reject) {
-          if (!window.indexedDB) return reject(new Error("no idb"));
-          try {
-            var req = indexedDB.open(DB_NAME, 1);
-            req.onupgradeneeded = function (e) {
-              var db = e.target.result;
-              if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
-            };
-            req.onsuccess = function () { resolve(req.result); };
-            req.onerror = function () { reject(req.error); };
-          } catch (err) { reject(err); }
-        });
-      }
-
-      function getVal(k) {
-        return openDb().then(function (db) {
-          return new Promise(function (resolve, reject) {
-            var tx = db.transaction(STORE, "readonly");
-            var req = tx.objectStore(STORE).get(k);
-            req.onsuccess = function () { resolve(req.result); };
-            req.onerror = function () { reject(req.error); };
-          });
-        }).catch(function () { return mem[k]; });
-      }
-
-      function setVal(k, v) {
-        mem[k] = v;
-        return openDb().then(function (db) {
-          return new Promise(function (resolve, reject) {
-            var tx = db.transaction(STORE, "readwrite");
-            tx.objectStore(STORE).put(v, k);
-            tx.oncomplete = function () { resolve(); };
-            tx.onerror = function () { reject(tx.error); };
-          });
-        }).catch(function () { return Promise.resolve(); });
-      }
-
-      function readFile(file) {
-        return new Promise(function (resolve, reject) {
-          var r = new FileReader();
-          r.onload = function () { resolve(r.result); };
-          r.onerror = function () { reject(new Error("read fail")); };
-          r.readAsDataURL(file);
-        });
-      }
-
-      function make3x4(file) {
-        return readFile(file).then(function (url) {
-          return new Promise(function (resolve, reject) {
-            var img = new Image();
-            img.onload = function () {
-              var ratio = 3 / 4;
-              var sw = img.naturalWidth || img.width;
-              var sh = img.naturalHeight || img.height;
-              var sx = 0, sy = 0, cw = sw, ch = sh;
-              if (sw / sh > ratio) {
-                cw = sh * ratio;
-                sx = (sw - cw) / 2;
-              } else {
-                ch = sw / ratio;
-                sy = (sh - ch) / 2;
-              }
-              var c = document.createElement("canvas");
-              c.width = 900;
-              c.height = 1200;
-              var ctx = c.getContext("2d");
-              ctx.fillStyle = "#FFFFFF";
-              ctx.fillRect(0, 0, 900, 1200);
-              ctx.drawImage(img, sx, sy, cw, ch, 0, 0, 900, 1200);
-              resolve(c.toDataURL("image/jpeg", 0.86));
-            };
-            img.onerror = function () { reject(new Error("img fail")); };
-            img.src = url;
-          });
-        });
-      }
+      // 自动检测根目录是否有 logo.png
+      var brandImg = document.getElementById("brandImg");
+      var brandText = document.getElementById("brandText");
+      brandImg.onload = function () {
+        brandImg.style.display = "block";
+        brandText.style.display = "none";
+      };
+      brandImg.onerror = function () {
+        brandImg.style.display = "none";
+        brandText.style.display = "inline-block";
+      };
 
       function esc(s) {
         return String(s || "").replace(/[&<"]/g, function (m) {
@@ -482,33 +396,36 @@
         });
       }
 
-      function setLogo(src) {
-        var el = document.getElementById("logoImg");
-        var ph = document.getElementById("logoPh");
-        if (!src) {
-          el.style.display = "none";
-          ph.style.display = "inline-flex";
-          return;
-        }
-        el.onload = function () { el.style.display = "block"; ph.style.display = "none"; };
-        el.onerror = function () { el.style.display = "none"; ph.style.display = "inline-flex"; };
-        el.src = src;
+      function getFilteredList() {
+        return PROJECTS.filter(function (p) {
+          return currentCat === "all" || p.category === currentCat;
+        });
       }
 
       function renderGrid() {
+        var list = getFilteredList();
         var grid = document.getElementById("projGrid");
-        document.getElementById("projCount").textContent = projects.length + " PROJECTS";
-        if (!projects.length) {
-          grid.innerHTML = '<div class="empty">暂无作品，点击右上角「+ 上传作品」添加封面与 0–20 张 3:4 竖版图片。</div>';
+        document.getElementById("pageHeading").textContent = CATEGORY_LABELS[currentCat] || "作品档案";
+        document.getElementById("projCount").textContent = list.length + " WORKS";
+
+        if (!list.length) {
+          grid.innerHTML = '<div class="empty">该分类下暂无作品，请在代码 PROJECTS 数组中配置图片路径。</div>';
           return;
         }
+
         var h = "";
-        for (var i = 0; i < projects.length; i++) {
-          var p = projects[i];
-          h += '<article class="card" data-id="' + esc(p.id) + '">' +
-            '<div class="ratio-3-4"><img src="' + p.cover + '" alt="' + esc(p.title) + '" /></div>' +
-            '<div class="card-meta"><span class="card-title">' + esc(p.title) + '</span><span class="card-num">' + p.images.length + ' PICS</span></div>' +
-            (p.desc ? '<p class="card-desc">' + esc(p.desc) + '</p>' : '') +
+        for (var i = 0; i < list.length; i++) {
+          var p = list[i];
+          var imgs = Array.isArray(p.images) ? p.images.slice(0, 20) : [];
+          var tag = TAG_NAMES[p.category] || "";
+          h +=
+            '<article class="card" data-id="' + esc(p.id) + '">' +
+              '<div class="ratio-3-4"><img src="' + esc(p.cover) + '" alt="' + esc(p.title) + '" loading="lazy" /></div>' +
+              '<div class="card-meta">' +
+                '<span class="card-title">' + esc(p.title) + '</span>' +
+                '<span class="card-tag">' + tag + ' · ' + imgs.length + 'P</span>' +
+              '</div>' +
+              (p.desc ? '<p class="card-desc">' + esc(p.desc) + '</p>' : '') +
             '</article>';
         }
         grid.innerHTML = h;
@@ -516,28 +433,33 @@
 
       function openDetail(id) {
         var p = null;
-        for (var i = 0; i < projects.length; i++) {
-          if (projects[i].id === id) { p = projects[i]; break; }
+        for (var i = 0; i < PROJECTS.length; i++) {
+          if (PROJECTS[i].id === id) { p = PROJECTS[i]; break; }
         }
         if (!p) return;
-        activeProj = p;
+
+        var imgs = Array.isArray(p.images) ? p.images.slice(0, 20) : [];
         document.getElementById("listView").style.display = "none";
         document.getElementById("detailView").style.display = "block";
+        document.getElementById("dCat").textContent = TAG_NAMES[p.category] || "";
         document.getElementById("dTitle").textContent = p.title;
         document.getElementById("dDesc").textContent = p.desc || "";
-        document.getElementById("dCount").textContent = p.images.length + " PICS · 3:4";
-        document.getElementById("editBtn").style.display = "inline-block";
-        document.getElementById("delBtn").style.display = "inline-block";
+        document.getElementById("dCount").textContent = imgs.length + " FRAMES · 3:4";
 
         var g = document.getElementById("galleryGrid");
-        if (!p.images.length) {
-          g.innerHTML = '<div class="empty">该作品当前为 0 张内页图片。</div>';
+        if (!imgs.length) {
+          g.innerHTML = '<div class="empty">该作品暂无内页组图。</div>';
         } else {
           var h = "";
-          for (var j = 0; j < p.images.length; j++) {
-            h += '<div class="gallery-item" data-i="' + j + '">' +
-              '<div class="ratio-3-4"><img src="' + p.images[j] + '" alt="" /></div>' +
-              '<div class="gallery-idx">' + (j + 1) + ' / ' + p.images.length + '</div>' +
+          for (var j = 0; j < imgs.length; j++) {
+            var idxStr = String(j + 1);
+            if (idxStr.length < 2) idxStr = "0" + idxStr;
+            var totStr = String(imgs.length);
+            if (totStr.length < 2) totStr = "0" + totStr;
+            h +=
+              '<div class="gallery-item" data-id="' + esc(p.id) + '" data-i="' + j + '">' +
+                '<div class="ratio-3-4"><img src="' + esc(imgs[j]) + '" alt="" loading="lazy" /></div>' +
+                '<div class="gallery-idx">' + idxStr + ' / ' + totStr + '</div>' +
               '</div>';
           }
           g.innerHTML = h;
@@ -545,225 +467,32 @@
         window.scrollTo(0, 0);
       }
 
-      function showErr(msg) {
-        var b = document.getElementById("errBox");
-        b.textContent = msg || "";
-        b.style.display = msg ? "block" : "none";
+      function showList() {
+        document.getElementById("detailView").style.display = "none";
+        document.getElementById("listView").style.display = "block";
       }
 
-      function renderDraftCover() {
-        var box = document.getElementById("coverThumbs");
-        if (!draftCover) {
-          box.innerHTML = "";
-          return;
+      // 分类 Tab 切换
+      document.getElementById("navTabs").addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest(".tab-btn") : null;
+        if (!btn) return;
+        currentCat = btn.getAttribute("data-cat") || "all";
+        var allBtns = document.querySelectorAll(".tab-btn");
+        for (var i = 0; i < allBtns.length; i++) {
+          allBtns[i].className = allBtns[i].getAttribute("data-cat") === currentCat ? "tab-btn active" : "tab-btn";
         }
-        box.innerHTML = '<div class="thumb no-drag">' +
-          '<img src="' + draftCover + '" alt="" />' +
-          '<button type="button" class="thumb-rm" data-rm-cover="1" title="移除封面">×</button>' +
-          '</div>';
-      }
-
-      function renderDraftPages() {
-        var box = document.getElementById("pagesThumbs");
-        document.getElementById("pagesTip").textContent =
-          "当前已选：" + draftPages.length + " 张（限定 0 - 20 张 · 拖动缩略图调序 · 点 × 单项删除）";
-        box.innerHTML = draftPages.map(function (u, idx) {
-          return '<div class="thumb" draggable="true" data-idx="' + idx + '">' +
-            '<img src="' + u + '" alt="" />' +
-            '<span class="thumb-order">' + (idx + 1) + '</span>' +
-            '<button type="button" class="thumb-rm" data-rm="' + idx + '" title="删除此图">×</button>' +
-            '</div>';
-        }).join("");
-      }
-
-      function movePageItem(fromIdx, toIdx) {
-        if (fromIdx === null || toIdx === null || fromIdx === toIdx) return;
-        if (fromIdx < 0 || fromIdx >= draftPages.length || toIdx < 0 || toIdx >= draftPages.length) return;
-        var item = draftPages.splice(fromIdx, 1)[0];
-        draftPages.splice(toIdx, 0, item);
-        renderDraftPages();
-      }
-
-      function resetDraft() {
-        editingId = null;
-        document.getElementById("modalTitle").textContent = "上传作品（3:4 竖版比例）";
-        document.getElementById("saveBtn").textContent = "确认发布";
-        document.getElementById("titleInput").value = "";
-        document.getElementById("descInput").value = "";
-        document.getElementById("coverInput").value = "";
-        document.getElementById("pagesInput").value = "";
-        draftCover = "";
-        draftPages = [];
-        dragFromIdx = null;
-        working = 0;
-        showErr("");
-        renderDraftCover();
-        renderDraftPages();
-      }
-
-      function openEditDraft(proj) {
-        resetDraft();
-        editingId = proj.id;
-        document.getElementById("modalTitle").textContent = "编辑作品（3:4 竖版比例）";
-        document.getElementById("saveBtn").textContent = "保存修改";
-        document.getElementById("titleInput").value = proj.title || "";
-        document.getElementById("descInput").value = proj.desc || "";
-        draftCover = proj.cover || "";
-        draftPages = Array.isArray(proj.images) ? proj.images.slice(0, 20) : [];
-        renderDraftCover();
-        renderDraftPages();
-        document.getElementById("uploadModal").className = "modal open";
-      }
-
-      document.getElementById("logoInput").addEventListener("change", function (e) {
-        var f = e.target.files && e.target.files[0];
-        if (!f) return;
-        readFile(f).then(function (u) { setLogo(u); return setVal("logo", u); });
-        e.target.value = "";
+        showList();
+        renderGrid();
       });
 
-      document.getElementById("openModalBtn").addEventListener("click", function () {
-        resetDraft();
-        document.getElementById("uploadModal").className = "modal open";
-      });
-
-      document.getElementById("editBtn").addEventListener("click", function () {
-        if (!activeProj) return;
-        openEditDraft(activeProj);
-      });
-
-      function closeModal() { document.getElementById("uploadModal").className = "modal"; }
-      document.getElementById("closeModalBtn").addEventListener("click", closeModal);
-      document.getElementById("cancelBtn").addEventListener("click", closeModal);
-
-      document.getElementById("coverThumbs").addEventListener("click", function (e) {
-        var rm = e.target.closest ? e.target.closest("[data-rm-cover]") : null;
-        if (!rm) return;
-        draftCover = "";
-        renderDraftCover();
-      });
-
-      document.getElementById("coverInput").addEventListener("change", function (e) {
-        var f = e.target.files && e.target.files[0];
-        if (!f) return;
-        showErr("");
-        working++;
-        make3x4(f).then(function (u) {
-          draftCover = u;
-          renderDraftCover();
-        }).catch(function () { showErr("封面处理失败，请重试"); })
-          .then(function () { working = Math.max(0, working - 1); e.target.value = ""; });
-      });
-
-      document.getElementById("pagesInput").addEventListener("change", function (e) {
-        var fs = e.target.files;
-        if (!fs || !fs.length) return;
-        showErr("");
-        var remain = 20 - draftPages.length;
-        if (remain <= 0) {
-          showErr("已达上限 20 张，请先删除部分图片后再重新上传。");
-          e.target.value = "";
-          return;
+      document.getElementById("homeLink").addEventListener("click", function () {
+        currentCat = "all";
+        var allBtns = document.querySelectorAll(".tab-btn");
+        for (var i = 0; i < allBtns.length; i++) {
+          allBtns[i].className = allBtns[i].getAttribute("data-cat") === "all" ? "tab-btn active" : "tab-btn";
         }
-        var list = [];
-        for (var i = 0; i < Math.min(fs.length, remain); i++) list.push(fs[i]);
-        document.getElementById("pagesTip").textContent = "正在处理 " + list.length + " 张图片...";
-        working++;
-        Promise.all(list.map(make3x4)).then(function (res) {
-          draftPages = draftPages.concat(res);
-          renderDraftPages();
-        }).catch(function () { showErr("内页处理失败，请重试"); })
-          .then(function () { working = Math.max(0, working - 1); e.target.value = ""; });
-      });
-
-      var pagesThumbsBox = document.getElementById("pagesThumbs");
-      pagesThumbsBox.addEventListener("click", function (e) {
-        var rmBtn = e.target.closest ? e.target.closest("[data-rm]") : null;
-        if (!rmBtn) return;
-        var idx = Number(rmBtn.getAttribute("data-rm"));
-        if (!isNaN(idx)) {
-          draftPages.splice(idx, 1);
-          renderDraftPages();
-        }
-      });
-
-      pagesThumbsBox.addEventListener("dragstart", function (e) {
-        var thumb = e.target.closest ? e.target.closest(".thumb") : null;
-        if (!thumb) return;
-        dragFromIdx = Number(thumb.getAttribute("data-idx"));
-        thumb.classList.add("dragging");
-        if (e.dataTransfer) {
-          e.dataTransfer.effectAllowed = "move";
-          e.dataTransfer.setData("text/plain", String(dragFromIdx));
-        }
-      });
-
-      pagesThumbsBox.addEventListener("dragover", function (e) {
-        e.preventDefault();
-        var thumb = e.target.closest ? e.target.closest(".thumb") : null;
-        var allT = pagesThumbsBox.querySelectorAll(".thumb");
-        for (var i = 0; i < allT.length; i++) allT[i].classList.remove("drag-over");
-        if (thumb) thumb.classList.add("drag-over");
-      });
-
-      pagesThumbsBox.addEventListener("drop", function (e) {
-        e.preventDefault();
-        var targetThumb = e.target.closest ? e.target.closest(".thumb") : null;
-        var allT = pagesThumbsBox.querySelectorAll(".thumb");
-        for (var i = 0; i < allT.length; i++) allT[i].classList.remove("drag-over", "dragging");
-        if (!targetThumb) return;
-        var toIdx = Number(targetThumb.getAttribute("data-idx"));
-        var fromIdx = dragFromIdx;
-        if ((fromIdx === null || isNaN(fromIdx)) && e.dataTransfer) {
-          fromIdx = Number(e.dataTransfer.getData("text/plain"));
-        }
-        movePageItem(fromIdx, toIdx);
-        dragFromIdx = null;
-      });
-
-      pagesThumbsBox.addEventListener("dragend", function () {
-        var allT = pagesThumbsBox.querySelectorAll(".thumb");
-        for (var i = 0; i < allT.length; i++) allT[i].classList.remove("drag-over", "dragging");
-        dragFromIdx = null;
-      });
-
-      document.getElementById("saveBtn").addEventListener("click", function () {
-        if (working > 0) return showErr("图片处理中，请稍候...");
-        var title = document.getElementById("titleInput").value.trim();
-        var desc = document.getElementById("descInput").value.trim();
-        if (!title) return showErr("请填写作品名称");
-        if (!draftCover) return showErr("请选择 1 张封面图");
-        if (draftPages.length < 0 || draftPages.length > 20) return showErr("内页数量需为 0 - 20 张");
-
-        if (editingId) {
-          for (var i = 0; i < projects.length; i++) {
-            if (projects[i].id === editingId) {
-              projects[i].title = title;
-              projects[i].desc = desc;
-              projects[i].cover = draftCover;
-              projects[i].images = draftPages.slice();
-              break;
-            }
-          }
-          var savedId = editingId;
-          setVal("projects", projects).then(function () {
-            closeModal();
-            renderGrid();
-            openDetail(savedId);
-          });
-        } else {
-          projects.unshift({
-            id: "p-" + Date.now(),
-            title: title,
-            desc: desc,
-            cover: draftCover,
-            images: draftPages.slice()
-          });
-          setVal("projects", projects).then(function () {
-            closeModal();
-            renderGrid();
-          });
-        }
+        showList();
+        renderGrid();
       });
 
       document.getElementById("projGrid").addEventListener("click", function (e) {
@@ -774,21 +503,9 @@
         }
       });
 
-      document.getElementById("backBtn").addEventListener("click", function () {
-        activeProj = null;
-        document.getElementById("detailView").style.display = "none";
-        document.getElementById("listView").style.display = "block";
-      });
+      document.getElementById("backBtn").addEventListener("click", showList);
 
-      document.getElementById("delBtn").addEventListener("click", function () {
-        if (!activeProj) return;
-        projects = projects.filter(function (x) { return x.id !== activeProj.id; });
-        setVal("projects", projects).then(function () {
-          document.getElementById("backBtn").click();
-          renderGrid();
-        });
-      });
-
+      // 大图灯箱
       var lb = document.getElementById("lightbox");
       function drawLb() {
         document.getElementById("lbImg").src = lbList[lbIdx];
@@ -796,11 +513,16 @@
       }
 
       document.getElementById("galleryGrid").addEventListener("click", function (e) {
-        if (!activeProj || !activeProj.images.length) return;
         var el = e.target;
         while (el && el !== document.body) {
           if (el.className === "gallery-item") {
-            lbList = activeProj.images;
+            var pid = el.getAttribute("data-id");
+            var proj = null;
+            for (var k = 0; k < PROJECTS.length; k++) {
+              if (PROJECTS[k].id === pid) { proj = PROJECTS[k]; break; }
+            }
+            if (!proj || !proj.images || !proj.images.length) return;
+            lbList = proj.images.slice(0, 20);
             lbIdx = Number(el.getAttribute("data-i")) || 0;
             drawLb();
             lb.className = "lightbox open";
@@ -811,24 +533,26 @@
       });
 
       document.getElementById("prevBtn").addEventListener("click", function () {
+        if (!lbList.length) return;
         lbIdx = (lbIdx - 1 + lbList.length) % lbList.length;
         drawLb();
       });
       document.getElementById("nextBtn").addEventListener("click", function () {
+        if (!lbList.length) return;
         lbIdx = (lbIdx + 1) % lbList.length;
         drawLb();
       });
       document.getElementById("closeLbBtn").addEventListener("click", function () {
         lb.className = "lightbox";
       });
-
-      getVal("logo").then(function (u) {
-        if (u) setLogo(u);
-        return getVal("projects");
-      }).then(function (list) {
-        if (Array.isArray(list)) projects = list;
-        renderGrid();
+      document.addEventListener("keydown", function (e) {
+        if (lb.className.indexOf("open") === -1) return;
+        if (e.key === "Escape") lb.className = "lightbox";
+        if (e.key === "ArrowLeft") document.getElementById("prevBtn").click();
+        if (e.key === "ArrowRight") document.getElementById("nextBtn").click();
       });
+
+      renderGrid();
     })();
   </script>
 </body>
