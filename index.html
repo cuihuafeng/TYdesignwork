@@ -21,10 +21,6 @@
       padding: 0;
     }
 
-    input[type="file"] {
-      display: none !important;
-    }
-
     body {
       background-color: var(--bg);
       color: var(--text-main);
@@ -51,7 +47,8 @@
       align-items: center;
     }
 
-    .logo-slot {
+    /* 原生 label 包裹 file input，点击必弹选图框 */
+    .logo-label {
       display: inline-flex;
       align-items: center;
       cursor: pointer;
@@ -59,11 +56,20 @@
       transition: opacity 0.2s ease;
     }
 
-    .logo-slot:hover {
+    .logo-label:hover {
       opacity: 0.72;
     }
 
-    .logo-slot img {
+    .logo-label input[type="file"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .logo-img {
       max-height: 38px;
       max-width: 180px;
       object-fit: contain;
@@ -295,6 +301,7 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* 上传弹窗 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -374,7 +381,8 @@
       border-color: var(--line-dark);
     }
 
-    .upload-zone {
+    .upload-zone-label {
+      display: block;
       border: 1px dashed #CCCCCC;
       padding: 24px;
       text-align: center;
@@ -385,9 +393,18 @@
       transition: border-color 0.2s;
     }
 
-    .upload-zone:hover {
+    .upload-zone-label:hover {
       border-color: var(--line-dark);
       color: var(--text-main);
+    }
+
+    .upload-zone-label input[type="file"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
     }
 
     .preview-strip {
@@ -522,14 +539,14 @@
 
   <header>
     <div class="header-inner">
-      <!-- 左上角 Logo 上传区 -->
-      <div class="logo-slot" id="logoTrigger" title="点击上传或更换品牌 Logo">
-        <img id="logoImg" src="" alt="Brand Logo" />
-        <div class="logo-placeholder" id="logoPlaceholder">
+      <!-- 左上角 Logo 上传区：label 直接包裹 input -->
+      <label class="logo-label" title="点击上传或更换品牌 Logo">
+        <img id="logoImg" class="logo-img" alt="Brand Logo" />
+        <div id="logoPlaceholder" class="logo-placeholder">
           BRAND LOGO <span>+ 上传标识</span>
         </div>
-      </div>
-      <input type="file" id="logoInput" accept="image/*" />
+        <input type="file" id="logoInput" accept="image/*" />
+      </label>
 
       <div class="header-actions">
         <span class="nav-label">Site Identity Archive</span>
@@ -578,7 +595,7 @@
 
       <div class="form-group">
         <label class="form-label" for="projTitleInput">项目 / 作品名称</label>
-        <input type="text" class="form-input" id="projTitleInput" placeholder="例如：浦东云锦东方 · 精工工地全案形象" />
+        <input type="text" class="form-input" id="projTitleInput" placeholder="例如：上海物一设计 · 橄榄绿×活力橙工地形象升级" />
       </div>
 
       <div class="form-group">
@@ -587,19 +604,25 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label">1. 作品封面图 <small>自动居中裁切为 3:4 竖版</small></label>
-        <div class="upload-zone" id="coverDropZone">点击选择 1 张封面图片</div>
-        <input type="file" id="coverInput" accept="image/*" />
+        <span class="form-label">1. 作品封面图 <small>自动居中裁切为 3:4 竖版</small></span>
+        <label class="upload-zone-label">
+          点击选择 1 张封面图片
+          <input type="file" id="coverInput" accept="image/*" />
+        </label>
         <div class="preview-strip" id="coverPreview"></div>
       </div>
 
       <div class="form-group">
-        <label class="form-label">2. 作品内页组图 <small>限定 8 - 12 张，自动居中裁切为 3:4 竖版</small></label>
-        <div class="upload-zone" id="pagesDropZone">点击选择 8 至 12 张作品内页图片（支持多选）</div>
-        <input type="file" id="pagesInput" accept="image/*" multiple />
+        <span class="form-label">2. 作品内页组图 <small>限定 8 - 12 张，自动居中裁切为 3:4 竖版</small></span>
+        <label class="upload-zone-label">
+          点击选择 8 至 12 张作品内页图片（支持多选）
+          <input type="file" id="pagesInput" accept="image/*" multiple />
+        </label>
         <div class="form-tip" id="pagesCountTip">当前已选：0 张（需 8 - 12 张）</div>
         <div class="preview-strip" id="pagesPreview"></div>
       </div>
+
+      <div class="form-tip error" id="formErrorMsg" style="display:none;"></div>
 
       <div class="modal-footer">
         <button type="button" class="btn-ghost" id="cancelModalBtn">取消</button>
@@ -623,39 +646,41 @@
 
   <script>
     (function () {
-      // 默认作品已清空，避免出现默认占位框
       var DEFAULT_PROJECTS = [];
 
-      var DB_NAME = "NordicSitePortfolioDB_v2";
+      var DB_NAME = "NordicSitePortfolioDB_v3";
       var STORE_NAME = "portfolioStore";
-      var memoryFallback = { siteLogo: null, customProjects: [] };
-      var useMemoryFallback = false;
+      var memStore = { siteLogo: null, customProjects: [] };
+      var dbFailed = false;
 
-      function openDB() {
+      function getDB() {
         return new Promise(function (resolve, reject) {
-          if (!window.indexedDB) {
-            useMemoryFallback = true;
-            reject(new Error("IndexedDB unavailable"));
+          if (dbFailed || !window.indexedDB) {
+            reject(new Error("no idb"));
             return;
           }
-          var req = indexedDB.open(DB_NAME, 1);
-          req.onupgradeneeded = function (e) {
-            var db = e.target.result;
-            if (!db.objectStoreNames.contains(STORE_NAME)) {
-              db.createObjectStore(STORE_NAME);
-            }
-          };
-          req.onsuccess = function () { resolve(req.result); };
-          req.onerror = function () {
-            useMemoryFallback = true;
-            reject(req.error);
-          };
+          try {
+            var req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = function (e) {
+              var db = e.target.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME);
+              }
+            };
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = function () {
+              dbFailed = true;
+              reject(req.error);
+            };
+          } catch (err) {
+            dbFailed = true;
+            reject(err);
+          }
         });
       }
 
-      function dbGet(key) {
-        if (useMemoryFallback) return Promise.resolve(memoryFallback[key]);
-        return openDB().then(function (db) {
+      function readStore(key) {
+        return getDB().then(function (db) {
           return new Promise(function (resolve, reject) {
             var tx = db.transaction(STORE_NAME, "readonly");
             var req = tx.objectStore(STORE_NAME).get(key);
@@ -663,53 +688,51 @@
             req.onerror = function () { reject(req.error); };
           });
         }).catch(function () {
-          useMemoryFallback = true;
-          return memoryFallback[key];
+          return memStore[key];
         });
       }
 
-      function dbSet(key, val) {
-        memoryFallback[key] = val;
-        if (useMemoryFallback) return Promise.resolve();
-        return openDB().then(function (db) {
+      function writeStore(key, value) {
+        memStore[key] = value;
+        return getDB().then(function (db) {
           return new Promise(function (resolve, reject) {
             var tx = db.transaction(STORE_NAME, "readwrite");
-            tx.objectStore(STORE_NAME).put(val, key);
+            tx.objectStore(STORE_NAME).put(value, key);
             tx.oncomplete = function () { resolve(); };
             tx.onerror = function () { reject(tx.error); };
           });
         }).catch(function () {
-          useMemoryFallback = true;
+          return Promise.resolve();
         });
       }
 
-      function readFileAsDataURL(file) {
+      function fileToDataURL(file) {
         return new Promise(function (resolve, reject) {
           var reader = new FileReader();
-          reader.onload = function (e) { resolve(e.target.result); };
-          reader.onerror = function () { reject(new Error("文件读取失败")); };
+          reader.onload = function () { resolve(reader.result); };
+          reader.onerror = function () { reject(new Error("read error")); };
           reader.readAsDataURL(file);
         });
       }
 
-      // 将图片居中裁切为严格 3:4 竖版比例 (900x1200)
-      function processVerticalImage(file) {
-        return readFileAsDataURL(file).then(function (dataUrl) {
+      // 居中裁切为严格 3:4 竖版比例 (900x1200)
+      function cropTo3x4(file) {
+        return fileToDataURL(file).then(function (dataUrl) {
           return new Promise(function (resolve, reject) {
             var img = new Image();
             img.onload = function () {
               var targetRatio = 3 / 4;
-              var srcW = img.naturalWidth || img.width;
-              var srcH = img.naturalHeight || img.height;
-              var srcRatio = srcW / srcH;
-              var sx = 0, sy = 0, sWidth = srcW, sHeight = srcH;
+              var sw = img.naturalWidth || img.width;
+              var sh = img.naturalHeight || img.height;
+              var sr = sw / sh;
+              var sx = 0, sy = 0, cw = sw, ch = sh;
 
-              if (srcRatio > targetRatio) {
-                sWidth = srcH * targetRatio;
-                sx = (srcW - sWidth) / 2;
+              if (sr > targetRatio) {
+                cw = sh * targetRatio;
+                sx = (sw - cw) / 2;
               } else {
-                sHeight = srcW / targetRatio;
-                sy = (srcH - sHeight) / 2;
+                ch = sw / targetRatio;
+                sy = (sh - ch) / 2;
               }
 
               var canvas = document.createElement("canvas");
@@ -717,11 +740,11 @@
               canvas.height = 1200;
               var ctx = canvas.getContext("2d");
               ctx.fillStyle = "#FFFFFF";
-              ctx.fillRect(0, 0, canvas.width, canvas.height);
-              ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, 900, 1200);
+              ctx.fillRect(0, 0, 900, 1200);
+              ctx.drawImage(img, sx, sy, cw, ch, 0, 0, 900, 1200);
               resolve(canvas.toDataURL("image/jpeg", 0.86));
             };
-            img.onerror = function () { reject(new Error("图片解析失败")); };
+            img.onerror = function () { reject(new Error("img error")); };
             img.src = dataUrl;
           });
         });
@@ -734,73 +757,73 @@
 
       var tempCover = "";
       var tempPages = [];
-      var isProcessing = false;
+      var busyCount = 0;
 
-      function showLogo(src) {
-        var logoImg = document.getElementById("logoImg");
-        var placeholder = document.getElementById("logoPlaceholder");
+      function applyLogo(src) {
+        var imgEl = document.getElementById("logoImg");
+        var phEl = document.getElementById("logoPlaceholder");
         if (!src) {
-          logoImg.style.display = "none";
-          placeholder.style.display = "inline-flex";
+          imgEl.style.display = "none";
+          phEl.style.display = "inline-flex";
           return;
         }
-        logoImg.onload = function () {
-          logoImg.style.display = "block";
-          placeholder.style.display = "none";
+        imgEl.onload = function () {
+          imgEl.style.display = "block";
+          phEl.style.display = "none";
         };
-        logoImg.onerror = function () {
-          logoImg.style.display = "none";
-          placeholder.style.display = "inline-flex";
+        imgEl.onerror = function () {
+          imgEl.style.display = "none";
+          phEl.style.display = "inline-flex";
         };
-        logoImg.src = src;
+        imgEl.src = src;
       }
 
-      function escapeHtml(str) {
-        return String(str || "")
+      function escapeText(s) {
+        return String(s || "")
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
       }
 
-      function getAllProjects() {
+      function allProjects() {
         return customProjects.concat(DEFAULT_PROJECTS);
       }
 
-      function renderProjectList() {
-        var all = getAllProjects();
+      function renderList() {
+        var list = allProjects();
         var grid = document.getElementById("projectGrid");
-        document.getElementById("totalProjectsCount").textContent = all.length + " PROJECTS";
+        document.getElementById("totalProjectsCount").textContent = list.length + " PROJECTS";
 
-        if (all.length === 0) {
+        if (!list.length) {
           grid.innerHTML = '<div class="empty-state">暂无作品，点击右上角「+ 上传作品」添加封面与 8–12 张 3:4 竖版作品图。</div>';
           return;
         }
 
         var html = "";
-        for (var i = 0; i < all.length; i++) {
-          var proj = all[i];
+        for (var i = 0; i < list.length; i++) {
+          var p = list[i];
           html +=
-            '<article class="project-card" data-id="' + escapeHtml(proj.id) + '">' +
+            '<article class="project-card" data-id="' + escapeText(p.id) + '">' +
               '<div class="ratio-box">' +
-                '<img src="' + proj.cover + '" alt="' + escapeHtml(proj.title) + '" />' +
+                '<img src="' + p.cover + '" alt="' + escapeText(p.title) + '" />' +
               '</div>' +
               '<div class="card-info">' +
-                '<h2 class="card-title">' + escapeHtml(proj.title) + '</h2>' +
-                '<span class="card-count">' + proj.images.length + ' PICS</span>' +
+                '<h2 class="card-title">' + escapeText(p.title) + '</h2>' +
+                '<span class="card-count">' + p.images.length + ' PICS</span>' +
               '</div>' +
-              (proj.desc ? '<p class="card-sub">' + escapeHtml(proj.desc) + '</p>' : '') +
+              (p.desc ? '<p class="card-sub">' + escapeText(p.desc) + '</p>' : '') +
             '</article>';
         }
         grid.innerHTML = html;
       }
 
-      function openProjectDetail(id) {
-        var all = getAllProjects();
+      function openDetail(id) {
+        var list = allProjects();
         var proj = null;
-        for (var i = 0; i < all.length; i++) {
-          if (all[i].id === id) {
-            proj = all[i];
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === id) {
+            proj = list[i];
             break;
           }
         }
@@ -822,121 +845,268 @@
         }
         document.getElementById("deleteProjectBtn").style.display = isCustom ? "inline-block" : "none";
 
-        var galleryHtml = "";
+        var gHtml = "";
         for (var k = 0; k < proj.images.length; k++) {
-          var numStr = String(k + 1);
-          if (numStr.length < 2) numStr = "0" + numStr;
+          var idxStr = String(k + 1);
+          if (idxStr.length < 2) idxStr = "0" + idxStr;
           var totStr = String(proj.images.length);
           if (totStr.length < 2) totStr = "0" + totStr;
-          galleryHtml +=
+          gHtml +=
             '<div class="gallery-item" data-idx="' + k + '">' +
               '<div class="ratio-box">' +
-                '<img src="' + proj.images[k] + '" alt="' + escapeHtml(proj.title) + ' - ' + (k + 1) + '" />' +
+                '<img src="' + proj.images[k] + '" alt="' + escapeText(proj.title) + ' - ' + (k + 1) + '" />' +
               '</div>' +
-              '<div class="gallery-index">' + numStr + ' / ' + totStr + '</div>' +
+              '<div class="gallery-index">' + idxStr + ' / ' + totStr + '</div>' +
             '</div>';
         }
-        document.getElementById("galleryGrid").innerHTML = galleryHtml;
+        document.getElementById("galleryGrid").innerHTML = gHtml;
         window.scrollTo(0, 0);
       }
 
-      function closeProjectDetail() {
+      function closeDetail() {
         currentProject = null;
         document.getElementById("detailView").className = "detail-view";
         document.getElementById("listView").style.display = "block";
       }
 
-      // 绑定 Logo 点击与上传
-      var logoInput = document.getElementById("logoInput");
-      document.getElementById("logoTrigger").addEventListener("click", function () {
-        logoInput.click();
-      });
+      function showFormError(msg) {
+        var el = document.getElementById("formErrorMsg");
+        if (!msg) {
+          el.style.display = "none";
+          el.textContent = "";
+        } else {
+          el.style.display = "block";
+          el.textContent = msg;
+        }
+      }
 
-      logoInput.addEventListener("change", function (e) {
-        var file = e.target.files && e.target.files[0];
-        if (!file) return;
-        readFileAsDataURL(file).then(function (dataUrl) {
-          showLogo(dataUrl);
-          return dbSet("siteLogo", dataUrl);
-        }).catch(function () {
-          alert("Logo 上传失败，请换一张图片重试");
+      // Logo 上传监听
+      document.getElementById("logoInput").addEventListener("change", function (e) {
+        var files = e.target.files;
+        if (!files || !files.length) return;
+        fileToDataURL(files[0]).then(function (url) {
+          applyLogo(url);
+          return writeStore("siteLogo", url);
         });
         e.target.value = "";
       });
 
-      // 卡片点击进入内页
+      // 卡片点击进详情
       document.getElementById("projectGrid").addEventListener("click", function (e) {
-        var card = e.target.closest ? e.target.closest(".project-card") : null;
-        if (card) openProjectDetail(card.getAttribute("data-id"));
+        var node = e.target;
+        while (node && node !== document.body) {
+          if (node.className && node.className.indexOf("project-card") !== -1) {
+            openDetail(node.getAttribute("data-id"));
+            return;
+          }
+          node = node.parentNode;
+        }
       });
 
-      document.getElementById("backBtn").addEventListener("click", closeProjectDetail);
+      document.getElementById("backBtn").addEventListener("click", closeDetail);
 
-      // 删除本地作品
       document.getElementById("deleteProjectBtn").addEventListener("click", function () {
         if (!currentProject) return;
-        if (!confirm("确定删除此作品吗？")) return;
-        var nextList = [];
+        var kept = [];
         for (var i = 0; i < customProjects.length; i++) {
-          if (customProjects[i].id !== currentProject.id) {
-            nextList.push(customProjects[i]);
-          }
+          if (customProjects[i].id !== currentProject.id) kept.push(customProjects[i]);
         }
-        customProjects = nextList;
-        dbSet("customProjects", customProjects).then(function () {
-          closeProjectDetail();
-          renderProjectList();
+        customProjects = kept;
+        writeStore("customProjects", customProjects).then(function () {
+          closeDetail();
+          renderList();
         });
       });
 
-      // 弹窗与上传控制
-      var uploadModal = document.getElementById("uploadModal");
-      var coverInput = document.getElementById("coverInput");
-      var pagesInput = document.getElementById("pagesInput");
+      // 弹窗控制
+      var modal = document.getElementById("uploadModal");
 
-      function resetUploadForm() {
+      function resetForm() {
         document.getElementById("projTitleInput").value = "";
         document.getElementById("projDescInput").value = "";
-        coverInput.value = "";
-        pagesInput.value = "";
+        document.getElementById("coverInput").value = "";
+        document.getElementById("pagesInput").value = "";
         document.getElementById("coverPreview").innerHTML = "";
         document.getElementById("pagesPreview").innerHTML = "";
         var tip = document.getElementById("pagesCountTip");
         tip.textContent = "当前已选：0 张（需 8 - 12 张）";
         tip.className = "form-tip";
+        showFormError("");
         tempCover = "";
         tempPages = [];
-        isProcessing = false;
+        busyCount = 0;
       }
 
       document.getElementById("openUploadBtn").addEventListener("click", function () {
-        resetUploadForm();
-        uploadModal.className = "modal-backdrop open";
+        resetForm();
+        modal.className = "modal-backdrop open";
       });
 
       document.getElementById("closeModalBtn").addEventListener("click", function () {
-        uploadModal.className = "modal-backdrop";
+        modal.className = "modal-backdrop";
       });
 
       document.getElementById("cancelModalBtn").addEventListener("click", function () {
-        uploadModal.className = "modal-backdrop";
+        modal.className = "modal-backdrop";
       });
 
-      document.getElementById("coverDropZone").addEventListener("click", function () {
-        coverInput.click();
-      });
-
-      document.getElementById("pagesDropZone").addEventListener("click", function () {
-        pagesInput.click();
-      });
-
-      coverInput.addEventListener("change", function (e) {
-        var file = e.target.files && e.target.files[0];
-        if (!file) return;
-        isProcessing = true;
-        processVerticalImage(file).then(function (processed) {
-          tempCover = processed;
+      // 封面图选择
+      document.getElementById("coverInput").addEventListener("change", function (e) {
+        var files = e.target.files;
+        if (!files || !files.length) return;
+        showFormError("");
+        busyCount++;
+        cropTo3x4(files[0]).then(function (cropped) {
+          tempCover = cropped;
           document.getElementById("coverPreview").innerHTML =
-            '<div class="preview-thumb"><img src="' + tempCover + '" alt="封面预览" /></div>';
+            '<div class="preview-thumb"><img src="' + tempCover + '" alt="封面" /></div>';
         }).catch(function () {
-          alert("封面图处理失败，请重试");
+          showFormError("封面图读取失败，请更换图片再试。");
+        }).then(function () {
+          busyCount = Math.max(0, busyCount - 1);
+          e.target.value = "";
+        });
+      });
+
+      // 内页 8-12 张选择
+      document.getElementById("pagesInput").addEventListener("change", function (e) {
+        var files = e.target.files;
+        if (!files || !files.length) return;
+        showFormError("");
+        var picked = [];
+        var max = Math.min(files.length, 12);
+        for (var i = 0; i < max; i++) picked.push(files[i]);
+
+        var tip = document.getElementById("pagesCountTip");
+        tip.textContent = "正在按 3:4 竖版比例处理 " + picked.length + " 张图片...";
+        tip.className = "form-tip";
+
+        busyCount++;
+        var tasks = [];
+        for (var j = 0; j < picked.length; j++) {
+          tasks.push(cropTo3x4(picked[j]));
+        }
+
+        Promise.all(tasks).then(function (list) {
+          tempPages = list;
+          var pHtml = "";
+          for (var k = 0; k < tempPages.length; k++) {
+            pHtml += '<div class="preview-thumb"><img src="' + tempPages[k] + '" alt="内页 ' + (k + 1) + '" /></div>';
+          }
+          document.getElementById("pagesPreview").innerHTML = pHtml;
+
+          var ok = tempPages.length >= 8 && tempPages.length <= 12;
+          tip.textContent = "当前已选：" + tempPages.length + " 张（限定 8 - 12 张）";
+          tip.className = ok ? "form-tip" : "form-tip error";
+        }).catch(function () {
+          tip.textContent = "部分图片处理失败，请重新选择";
+          tip.className = "form-tip error";
+        }).then(function () {
+          busyCount = Math.max(0, busyCount - 1);
+          e.target.value = "";
+        });
+      });
+
+      // 发布作品
+      document.getElementById("saveProjectBtn").addEventListener("click", function () {
+        if (busyCount > 0) {
+          showFormError("图片正在处理中，请稍等一两秒再点击发布。");
+          return;
+        }
+        var title = document.getElementById("projTitleInput").value.trim();
+        var desc = document.getElementById("projDescInput").value.trim();
+
+        if (!title) {
+          showFormError("请先填写作品名称。");
+          return;
+        }
+        if (!tempCover) {
+          showFormError("请先选择 1 张作品封面图。");
+          return;
+        }
+        if (tempPages.length < 8 || tempPages.length > 12) {
+          showFormError("内页图片需为 8 至 12 张（当前已选 " + tempPages.length + " 张）。");
+          return;
+        }
+
+        showFormError("");
+        var newItem = {
+          id: "proj-" + Date.now(),
+          title: title,
+          desc: desc,
+          cover: tempCover,
+          images: tempPages
+        };
+
+        customProjects.unshift(newItem);
+        writeStore("customProjects", customProjects).then(function () {
+          modal.className = "modal-backdrop";
+          closeDetail();
+          renderList();
+        });
+      });
+
+      // 大图查看器
+      var lightbox = document.getElementById("lightbox");
+      function renderLightbox() {
+        document.getElementById("lightboxImg").src = lightboxImages[lightboxIndex];
+        document.getElementById("lightboxCounter").textContent = (lightboxIndex + 1) + " / " + lightboxImages.length;
+      }
+
+      document.getElementById("galleryGrid").addEventListener("click", function (e) {
+        if (!currentProject) return;
+        var node = e.target;
+        while (node && node !== document.body) {
+          if (node.className && node.className.indexOf("gallery-item") !== -1) {
+            lightboxImages = currentProject.images;
+            lightboxIndex = Number(node.getAttribute("data-idx")) || 0;
+            renderLightbox();
+            lightbox.className = "lightbox open";
+            return;
+          }
+          node = node.parentNode;
+        }
+      });
+
+      document.getElementById("prevImgBtn").addEventListener("click", function () {
+        lightboxIndex = (lightboxIndex - 1 + lightboxImages.length) % lightboxImages.length;
+        renderLightbox();
+      });
+
+      document.getElementById("nextImgBtn").addEventListener("click", function () {
+        lightboxIndex = (lightboxIndex + 1) % lightboxImages.length;
+        renderLightbox();
+      });
+
+      document.getElementById("closeLightboxBtn").addEventListener("click", function () {
+        lightbox.className = "lightbox";
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (lightbox.className.indexOf("open") === -1) return;
+        if (e.key === "Escape") lightbox.className = "lightbox";
+        if (e.key === "ArrowLeft") document.getElementById("prevImgBtn").click();
+        if (e.key === "ArrowRight") document.getElementById("nextImgBtn").click();
+      });
+
+      // 初始化读取已存 Logo 与作品
+      readStore("siteLogo").then(function (savedLogo) {
+        if (savedLogo) {
+          applyLogo(savedLogo);
+        } else {
+          var probe = new Image();
+          probe.onload = function () { applyLogo("logo.png"); };
+          probe.onerror = function () { applyLogo(""); };
+          probe.src = "logo.png";
+        }
+        return readStore("customProjects");
+      }).then(function (savedProjs) {
+        if (Array.isArray(savedProjs)) {
+          customProjects = savedProjs;
+        }
+        renderList();
+      });
+    })();
+  </script>
+</body>
+</html>
