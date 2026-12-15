@@ -348,7 +348,9 @@
         <h1 id="pageHeading">全部作品档案</h1>
         <span class="meta" id="projCount">0 WORKS</span>
       </div>
-      <div class="grid" id="projGrid"></div>
+      <div class="grid" id="projGrid">
+        <div class="empty">作品加载中...</div>
+      </div>
     </section>
 
     <section id="detailView">
@@ -388,399 +390,268 @@
 
   <script>
     (function () {
-      try {
-        var SITE_LOGO_CANDIDATES = [
-          "images/公司logo.png",
-          "公司logo.png",
-          "images/logo.gif",
-          "logo.gif",
-          "images/logo.png",
-          "logo.png"
-        ];
+      var SITE_LOGO_CANDIDATES = [
+        "images/公司logo.png",
+        "公司logo.png",
+        "images/logo.gif",
+        "logo.gif",
+        "images/logo.png",
+        "logo.png"
+      ];
 
-        var PROJECTS = [
-          {
-            "id": "logo-01",
-            "category": "logo",
-            "title": "未艾木作|静听木语，方知未艾",
-            "desc": "“静听木语，方知未艾。”\n为「未艾木作」全屋定制打造品牌视觉时，我们不想只停留在冰冷的板材与工艺，而是想还原木头本身的生命力——它在山林间静默生长，最终在家里，陪人度过漫长岁月。",
-            "cover": "images/logo/logo1/2画板 1@3x-100.jpg",
-            "images": [
-              "images/logo/logo1/2画板 2@3x-100.jpg",
-              "images/logo/logo1/2画板 3@3x-100.jpg",
-              "images/logo/logo1/2画板 4@3x-100.jpg",
-              "images/logo/logo1/2画板 5@3x-100.jpg",
-              "images/logo/logo1/2画板 6@3x-100.jpg",
-              "images/logo/logo1/2画板 7@3x-100.jpg",
-              "images/logo/logo1/2画板 8@3x-100.jpg",
-              "images/logo/logo1/2画板 9@3x-100.jpg",
-              "images/logo/logo1/2画板 10@3x-100.jpg",
-              "images/logo/logo1/2画板 11@3x-100.jpg",
-              "images/logo/logo1/2画板 12@3x-100.jpg"
-            ]
-          },
-          {
-            "id": "logo-02",
-            "category": "logo",
-            "title": "栖厘艺术木作|万物有序，栖心有厘",
-            "desc": "栖厘，不仅是一个品牌名，更是一种生活态度。我们为品牌确立了核心关键词：内敛、稳重、现代东方、艺术美学。旨在为追求高品质生活的客户，打造兼具实用与审美的理想居所。",
-            "cover": "images/logo/logo2/66画板 13@3x-100.jpg",
-            "images": [
-              "images/logo/logo2/66画板 1@3x-100.jpg",
-              "images/logo/logo2/66画板 2@3x-100.jpg",
-              "images/logo/logo2/66画板 3@3x-100.jpg",
-              "images/logo/logo2/66画板 4@3x-100.jpg",
-              "images/logo/logo2/66画板 5@3x-100.jpg",
-              "images/logo/logo2/66画板 6@3x-100.jpg",
-              "images/logo/logo2/66画板 7@3x-100.jpg",
-              "images/logo/logo2/66画板 8@3x-100.jpg",
-              "images/logo/logo2/66画板 9@3x-100.jpg",
-              "images/logo/logo2/771.jpg",
-              "images/logo/logo2/771_1(w3200).jpg",
-              "images/logo/logo2/771_1(w3200)_1.jpg",
-              "images/logo/logo2/771_1(w3200)_2.jpg",
-              "images/logo/logo2/771_1(w3200)_3.jpg",
-              "images/logo/logo2/771_1(w3200)_4.jpg",
-              "images/logo/logo2/771_1(w3200)_5.jpg",
-              "images/logo/logo2/771_1(w3200)_6.jpg",
-              "images/logo/logo2/771_1(w3200)_7.jpg",
-              "images/logo/logo2/771_1(w3200)_8.jpg",
-              "images/logo/logo2/772(w3200).jpg"
-            ]
-          },
-          {
-            "id": "site-01",
-            "category": "site",
-            "title": "上海物一设计|工地形象升级",
-            "desc": "橄榄绿，沉淀出高端私宅的克制、秩序与专业底气；\n活力橙，注入工艺细节的聚焦感与新家的温暖活力。\n从“倾听生活，而非定式”的户外围挡，到横平竖直的走廊与入户门保护；从透明清晰的6S管理展板，到每一块精准落位的施工方正线与现场提示牌……我们把原本杂乱的施工现场，变成了让业主推门就安心的“信任展场”。",
-            "cover": "images/site/site1/2画板 1@3x-100.jpg",
-            "images": [
-              "images/site/site1/2画板 2@3x-100.jpg",
-              "images/site/site1/2画板 3@3x-100.jpg",
-              "images/site/site1/2画板 4@3x-100.jpg",
-              "images/site/site1/2画板 5@3x-100.jpg",
-              "images/site/site1/2画板 6@3x-100.jpg",
-              "images/site/site1/2画板 7@3x-100.jpg"
-            ]
-          },
-          {
-            "id": "site-02",
-            "category": "site",
-            "title": "02 / 工地形象升级案例 02",
-            "desc": "在这里补充 Site2 的工地形象升级介绍",
-            "cover": "images/site/site2/2画板 1@3x-100.jpg",
-            "images": [
-              "images/site/site2/2画板 2@3x-100.jpg",
-              "images/site/site2/2画板 3@3x-100.jpg",
-              "images/site/site2/2画板 4@3x-100.jpg",
-              "images/site/site2/2画板 5@3x-100.jpg",
-              "images/site/site2/2画板 6@3x-100.jpg",
-              "images/site/site2/2画板 7@3x-100.jpg",
-              "images/site/site2/2画板 8@3x-100.jpg",
-              "images/site/site2/2画板 9@3x-100.jpg",
-              "images/site/site2/2画板 10@3x-100.jpg",
-              "images/site/site2/2画板 11@3x-100.jpg",
-              "images/site/site2/2画板 12@3x-100.jpg",
-              "images/site/site2/2画板 12 副本@3x-100.jpg",
-              "images/site/site2/2画板 12 副本 2@3x-100.jpg"
-            ]
-          },
-          {
-            "id": "site-03",
-            "category": "site",
-            "title": "03 / 工地形象升级案例 03",
-            "desc": "在这里补充 Site3 的工地形象升级介绍",
-            "cover": "images/site/site3/1.jpg",
-            "images": [
-              "images/site/site3/jpg画板 3@3x-100.jpg",
-              "images/site/site3/jpg画板 4@3x-100.jpg",
-              "images/site/site3/jpg画板 5@3x-100.jpg",
-              "images/site/site3/jpg画板 6@3x-100.jpg",
-              "images/site/site3/jpg画板 7@3x-100.jpg",
-              "images/site/site3/jpg画板 8@3x-100.jpg",
-              "images/site/site3/jpg画板 9@3x-100.jpg",
-              "images/site/site3/jpg画板 10@3x-100.jpg"
-            ]
-          },
-          {
-            "id": "site-04",
-            "category": "site",
-            "title": "04 / 工地形象升级案例 04",
-            "desc": "在这里补充 Site4 的工地形象升级介绍",
-            "cover": "images/site/site4/1.jpg",
-            "images": [
-              "images/site/site4/1画板 1@3x-100.jpg",
-              "images/site/site4/1画板 2@3x-100.jpg",
-              "images/site/site4/1画板 3@3x-100.jpg",
-              "images/site/site4/1画板 4@3x-100.jpg",
-              "images/site/site4/1画板 5@3x-100.jpg",
-              "images/site/site4/1画板 6@3x-100.jpg",
-              "images/site/site4/1画板 6 副本 2@3x-100.jpg",
-              "images/site/site4/1画板 7@3x-100.jpg",
-              "images/site/site4/1画板 8@3x-100.jpg",
-              "images/site/site4/9.jpeg"
-            ]
-          }
-        ];
+      var CATEGORY_LABELS = {
+        all: "全部作品档案",
+        logo: "Logo 设计档案",
+        site: "工地形象档案"
+      };
 
-        var CATEGORY_LABELS = {
-          all: "全部作品档案",
-          logo: "Logo 设计档案",
-          site: "工地形象档案"
-        };
+      var TAG_NAMES = {
+        logo: "LOGO DESIGN",
+        site: "SITE IDENTITY"
+      };
 
-        var TAG_NAMES = {
-          logo: "LOGO DESIGN",
-          site: "SITE IDENTITY"
-        };
+      var PROJECTS = [];
+      var currentCat = "all";
+      var lbList = [];
+      var lbIdx = 0;
 
-        var currentCat = "all";
-        var lbList = [];
-        var lbIdx = 0;
-
-        function getPathCandidates(rawPath) {
-          if (!rawPath) return [];
-          var clean = String(rawPath).replace(/^\/+/, "");
-          var list = [clean];
-          if (clean.indexOf("images/") === 0) {
-            list.push(clean.slice("images/".length));
-          } else {
-            list.push("images/" + clean);
-          }
-          return list;
+      function getPathCandidates(rawPath) {
+        if (!rawPath) return [];
+        var clean = String(rawPath).replace(/^\/+/, "");
+        var list = [clean];
+        if (clean.indexOf("images/") === 0) {
+          list.push(clean.slice("images/".length));
+        } else {
+          list.push("images/" + clean);
         }
+        return list;
+      }
 
-        function attachSmartImg(imgEl, rawPath, eager) {
-          var candidates = getPathCandidates(rawPath);
-          if (!candidates.length) return;
-          imgEl.decoding = "async";
-          imgEl.loading = eager ? "eager" : "lazy";
-          var idx = 0;
-          function tryLoad() {
-            if (idx >= candidates.length) {
-              imgEl.onerror = null;
-              return;
-            }
-            var nextSrc = candidates[idx++];
-            imgEl.onerror = function () {
-              tryLoad();
-            };
-            imgEl.src = nextSrc;
-          }
-          tryLoad();
-        }
-
-        var brandImg = document.getElementById("brandImg");
-        var brandText = document.getElementById("brandText");
-
-        function loadBrandLogo() {
-          var idx = 0;
-          function tryNext() {
-            if (idx >= SITE_LOGO_CANDIDATES.length) {
-              brandImg.style.display = "none";
-              brandText.style.display = "inline-block";
-              return;
-            }
-            var src = SITE_LOGO_CANDIDATES[idx++];
-            brandImg.onload = function () {
-              brandImg.style.display = "block";
-              brandText.style.display = "none";
-            };
-            brandImg.onerror = function () {
-              tryNext();
-            };
-            brandImg.src = src;
-          }
-          tryNext();
-        }
-
-        loadBrandLogo();
-
-        function esc(s) {
-          return String(s || "").replace(/[&<"]/g, function (m) {
-            return m === "&" ? "&amp;" : m === "<" ? "&lt;" : "&quot;";
-          });
-        }
-
-        function getFilteredList() {
-          return PROJECTS.filter(function (p) {
-            return currentCat === "all" || p.category === currentCat;
-          });
-        }
-
-        function bindImgsInContainer(container, eagerCount) {
-          var imgs = container.querySelectorAll("img[data-src]");
-          for (var i = 0; i < imgs.length; i++) {
-            var el = imgs[i];
-            attachSmartImg(el, el.getAttribute("data-src"), i < eagerCount);
-          }
-        }
-
-        function renderGrid() {
-          var list = getFilteredList();
-          var grid = document.getElementById("projGrid");
-          document.getElementById("pageHeading").textContent = CATEGORY_LABELS[currentCat] || "作品档案";
-          document.getElementById("projCount").textContent = list.length + " WORKS";
-
-          if (!list.length) {
-            grid.innerHTML = '<div class="empty">该分类下暂无作品，请更新 PROJECTS 配置后提交至仓库。</div>';
+      function attachSmartImg(imgEl, rawPath, eager) {
+        var candidates = getPathCandidates(rawPath);
+        if (!candidates.length) return;
+        imgEl.decoding = "async";
+        imgEl.loading = eager ? "eager" : "lazy";
+        var idx = 0;
+        function tryLoad() {
+          if (idx >= candidates.length) {
+            imgEl.onerror = null;
             return;
           }
-
-          var h = "";
-          for (var i = 0; i < list.length; i++) {
-            var p = list[i];
-            var imgs = Array.isArray(p.images) ? p.images.slice(0, 20) : [];
-            var tag = TAG_NAMES[p.category] || "";
-            h +=
-              '<article class="card" data-id="' + esc(p.id) + '">' +
-                '<div class="ratio-3-4"><img data-src="' + esc(p.cover) + '" alt="' + esc(p.title) + '" /></div>' +
-                '<div class="card-meta">' +
-                  '<span class="card-title">' + esc(p.title) + '</span>' +
-                  '<span class="card-tag">' + tag + ' · ' + imgs.length + 'P</span>' +
-                '</div>' +
-                (p.desc ? '<p class="card-desc">' + esc(p.desc) + '</p>' : '') +
-              '</article>';
-          }
-          grid.innerHTML = h;
-          bindImgsInContainer(grid, list.length);
+          var nextSrc = candidates[idx++];
+          imgEl.onerror = function () { tryLoad(); };
+          imgEl.src = nextSrc;
         }
+        tryLoad();
+      }
 
-        function openDetail(id) {
-          var p = null;
-          for (var i = 0; i < PROJECTS.length; i++) {
-            if (PROJECTS[i].id === id) { p = PROJECTS[i]; break; }
+      var brandImg = document.getElementById("brandImg");
+      var brandText = document.getElementById("brandText");
+      (function loadBrandLogo() {
+        var idx = 0;
+        function tryNext() {
+          if (idx >= SITE_LOGO_CANDIDATES.length) {
+            brandImg.style.display = "none";
+            brandText.style.display = "inline-block";
+            return;
           }
-          if (!p) return;
-
-          var imgs = Array.isArray(p.images) ? p.images.slice(0, 20) : [];
-          document.getElementById("listView").style.display = "none";
-          document.getElementById("detailView").style.display = "block";
-          document.getElementById("dCat").textContent = TAG_NAMES[p.category] || "";
-          document.getElementById("dTitle").textContent = p.title;
-          document.getElementById("dDesc").textContent = p.desc || "";
-          document.getElementById("dCount").textContent = imgs.length + " FRAMES · 3:4";
-
-          var g = document.getElementById("galleryGrid");
-          if (!imgs.length) {
-            g.innerHTML = '<div class="empty">该作品暂无内页组图。</div>';
-          } else {
-            var h = "";
-            for (var j = 0; j < imgs.length; j++) {
-              var idxStr = String(j + 1);
-              if (idxStr.length < 2) idxStr = "0" + idxStr;
-              var totStr = String(imgs.length);
-              if (totStr.length < 2) totStr = "0" + totStr;
-              h +=
-                '<div class="gallery-item" data-id="' + esc(p.id) + '" data-i="' + j + '">' +
-                  '<div class="ratio-3-4"><img data-src="' + esc(imgs[j]) + '" alt="" /></div>' +
-                  '<div class="gallery-idx">' + idxStr + ' / ' + totStr + '</div>' +
-                '</div>';
-            }
-            g.innerHTML = h;
-            bindImgsInContainer(g, 3);
-          }
-          window.scrollTo(0, 0);
+          var src = SITE_LOGO_CANDIDATES[idx++];
+          brandImg.onload = function () {
+            brandImg.style.display = "block";
+            brandText.style.display = "none";
+          };
+          brandImg.onerror = function () { tryNext(); };
+          brandImg.src = src;
         }
+        tryNext();
+      })();
 
-        function showList() {
-          document.getElementById("detailView").style.display = "none";
-          document.getElementById("listView").style.display = "block";
-          window.scrollTo(0, 0);
-        }
-
-        document.getElementById("navTabs").addEventListener("click", function (e) {
-          var el = e.target;
-          while (el && el !== this) {
-            if (el.className && el.className.indexOf("tab-btn") !== -1) {
-              currentCat = el.getAttribute("data-cat") || "all";
-              var allBtns = document.querySelectorAll(".tab-btn");
-              for (var i = 0; i < allBtns.length; i++) {
-                allBtns[i].className = allBtns[i].getAttribute("data-cat") === currentCat ? "tab-btn active" : "tab-btn";
-              }
-              showList();
-              renderGrid();
-              return;
-            }
-            el = el.parentNode;
-          }
+      function esc(s) {
+        return String(s || "").replace(/[&<"]/g, function (m) {
+          return m === "&" ? "&amp;" : m === "<" ? "&lt;" : "&quot;";
         });
+      }
 
-        document.getElementById("homeLink").addEventListener("click", function () {
-          currentCat = "all";
-          var allBtns = document.querySelectorAll(".tab-btn");
-          for (var i = 0; i < allBtns.length; i++) {
-            allBtns[i].className = allBtns[i].getAttribute("data-cat") === "all" ? "tab-btn active" : "tab-btn";
-          }
-          showList();
-          renderGrid();
+      function getFilteredList() {
+        return PROJECTS.filter(function (p) {
+          return currentCat === "all" || p.category === currentCat;
         });
+      }
 
-        document.getElementById("projGrid").addEventListener("click", function (e) {
-          var el = e.target;
-          while (el && el !== document.body) {
-            if (el.className === "card") return openDetail(el.getAttribute("data-id"));
-            el = el.parentNode;
-          }
-        });
-
-        document.getElementById("backBtn").addEventListener("click", showList);
-        document.getElementById("bigBackHomeBtn").addEventListener("click", showList);
-
-        var lb = document.getElementById("lightbox");
-        function drawLb() {
-          var lbImgEl = document.getElementById("lbImg");
-          attachSmartImg(lbImgEl, lbList[lbIdx], true);
-          document.getElementById("lbNum").textContent = (lbIdx + 1) + " / " + lbList.length;
-        }
-
-        document.getElementById("galleryGrid").addEventListener("click", function (e) {
-          var el = e.target;
-          while (el && el !== document.body) {
-            if (el.className === "gallery-item") {
-              var pid = el.getAttribute("data-id");
-              var proj = null;
-              for (var k = 0; k < PROJECTS.length; k++) {
-                if (PROJECTS[k].id === pid) { proj = PROJECTS[k]; break; }
-              }
-              if (!proj || !proj.images || !proj.images.length) return;
-              lbList = proj.images.slice(0, 20);
-              lbIdx = Number(el.getAttribute("data-i")) || 0;
-              drawLb();
-              lb.className = "lightbox open";
-              return;
-            }
-            el = el.parentNode;
-          }
-        });
-
-        document.getElementById("prevBtn").addEventListener("click", function () {
-          if (!lbList.length) return;
-          lbIdx = (lbIdx - 1 + lbList.length) % lbList.length;
-          drawLb();
-        });
-        document.getElementById("nextBtn").addEventListener("click", function () {
-          if (!lbList.length) return;
-          lbIdx = (lbIdx + 1) % lbList.length;
-          drawLb();
-        });
-        document.getElementById("closeLbBtn").addEventListener("click", function () {
-          lb.className = "lightbox";
-        });
-        document.addEventListener("keydown", function (e) {
-          if (lb.className.indexOf("open") === -1) return;
-          if (e.key === "Escape") lb.className = "lightbox";
-          if (e.key === "ArrowLeft") document.getElementById("prevBtn").click();
-          if (e.key === "ArrowRight") document.getElementById("nextBtn").click();
-        });
-
-        renderGrid();
-      } catch (err) {
-        var gridEl = document.getElementById("projGrid");
-        if (gridEl) {
-          gridEl.innerHTML = '<div class="empty">页面初始化异常：' + String(err) + '</div>';
+      function bindImgsInContainer(container, eagerCount) {
+        var imgs = container.querySelectorAll("img[data-src]");
+        for (var i = 0; i < imgs.length; i++) {
+          attachSmartImg(imgs[i], imgs[i].getAttribute("data-src"), i < eagerCount);
         }
       }
+
+      function renderGrid() {
+        var list = getFilteredList();
+        var grid = document.getElementById("projGrid");
+        document.getElementById("pageHeading").textContent = CATEGORY_LABELS[currentCat] || "作品档案";
+        document.getElementById("projCount").textContent = list.length + " WORKS";
+
+        if (!list.length) {
+          grid.innerHTML = '<div class="empty">该分类下暂无作品。</div>';
+          return;
+        }
+
+        var h = "";
+        for (var i = 0; i < list.length; i++) {
+          var p = list[i];
+          var imgs = Array.isArray(p.images) ? p.images : [];
+          var tag = TAG_NAMES[p.category] || "";
+          h +=
+            '<article class="card" data-id="' + esc(p.id) + '">' +
+              '<div class="ratio-3-4"><img data-src="' + esc(p.cover) + '" alt="' + esc(p.title) + '" /></div>' +
+              '<div class="card-meta">' +
+                '<span class="card-title">' + esc(p.title) + '</span>' +
+                '<span class="card-tag">' + tag + ' · ' + imgs.length + 'P</span>' +
+              '</div>' +
+              (p.desc ? '<p class="card-desc">' + esc(p.desc) + '</p>' : '') +
+            '</article>';
+        }
+        grid.innerHTML = h;
+        bindImgsInContainer(grid, list.length);
+      }
+
+      function openDetail(id) {
+        var p = null;
+        for (var i = 0; i < PROJECTS.length; i++) {
+          if (PROJECTS[i].id === id) { p = PROJECTS[i]; break; }
+        }
+        if (!p) return;
+
+        var imgs = Array.isArray(p.images) ? p.images : [];
+        document.getElementById("listView").style.display = "none";
+        document.getElementById("detailView").style.display = "block";
+        document.getElementById("dCat").textContent = TAG_NAMES[p.category] || "";
+        document.getElementById("dTitle").textContent = p.title;
+        document.getElementById("dDesc").textContent = p.desc || "";
+        document.getElementById("dCount").textContent = imgs.length + " FRAMES · 3:4";
+
+        var g = document.getElementById("galleryGrid");
+        if (!imgs.length) {
+          g.innerHTML = '<div class="empty">该作品暂无内页组图。</div>';
+        } else {
+          var h = "";
+          for (var j = 0; j < imgs.length; j++) {
+            var idxStr = (j + 1 < 10 ? "0" : "") + (j + 1);
+            var totStr = (imgs.length < 10 ? "0" : "") + imgs.length;
+            h +=
+              '<div class="gallery-item" data-id="' + esc(p.id) + '" data-i="' + j + '">' +
+                '<div class="ratio-3-4"><img data-src="' + esc(imgs[j]) + '" alt="" /></div>' +
+                '<div class="gallery-idx">' + idxStr + ' / ' + totStr + '</div>' +
+              '</div>';
+          }
+          g.innerHTML = h;
+          bindImgsInContainer(g, 3);
+        }
+        window.scrollTo(0, 0);
+      }
+
+      function showList() {
+        document.getElementById("detailView").style.display = "none";
+        document.getElementById("listView").style.display = "block";
+        window.scrollTo(0, 0);
+      }
+
+      document.getElementById("navTabs").addEventListener("click", function (e) {
+        var el = e.target;
+        while (el && el !== this) {
+          if (el.className && el.className.indexOf("tab-btn") !== -1) {
+            currentCat = el.getAttribute("data-cat") || "all";
+            var allBtns = document.querySelectorAll(".tab-btn");
+            for (var i = 0; i < allBtns.length; i++) {
+              allBtns[i].className = allBtns[i].getAttribute("data-cat") === currentCat ? "tab-btn active" : "tab-btn";
+            }
+            showList();
+            renderGrid();
+            return;
+          }
+          el = el.parentNode;
+        }
+      });
+
+      document.getElementById("homeLink").addEventListener("click", function () {
+        currentCat = "all";
+        var allBtns = document.querySelectorAll(".tab-btn");
+        for (var i = 0; i < allBtns.length; i++) {
+          allBtns[i].className = allBtns[i].getAttribute("data-cat") === "all" ? "tab-btn active" : "tab-btn";
+        }
+        showList();
+        renderGrid();
+      });
+
+      document.getElementById("projGrid").addEventListener("click", function (e) {
+        var el = e.target;
+        while (el && el !== document.body) {
+          if (el.className === "card") return openDetail(el.getAttribute("data-id"));
+          el = el.parentNode;
+        }
+      });
+
+      document.getElementById("backBtn").addEventListener("click", showList);
+      document.getElementById("bigBackHomeBtn").addEventListener("click", showList);
+
+      var lb = document.getElementById("lightbox");
+      function drawLb() {
+        attachSmartImg(document.getElementById("lbImg"), lbList[lbIdx], true);
+        document.getElementById("lbNum").textContent = (lbIdx + 1) + " / " + lbList.length;
+      }
+
+      document.getElementById("galleryGrid").addEventListener("click", function (e) {
+        var el = e.target;
+        while (el && el !== document.body) {
+          if (el.className === "gallery-item") {
+            var pid = el.getAttribute("data-id");
+            var proj = null;
+            for (var k = 0; k < PROJECTS.length; k++) {
+              if (PROJECTS[k].id === pid) { proj = PROJECTS[k]; break; }
+            }
+            if (!proj || !proj.images || !proj.images.length) return;
+            lbList = proj.images;
+            lbIdx = Number(el.getAttribute("data-i")) || 0;
+            drawLb();
+            lb.className = "lightbox open";
+            return;
+          }
+          el = el.parentNode;
+        }
+      });
+
+      document.getElementById("prevBtn").addEventListener("click", function () {
+        if (!lbList.length) return;
+        lbIdx = (lbIdx - 1 + lbList.length) % lbList.length;
+        drawLb();
+      });
+      document.getElementById("nextBtn").addEventListener("click", function () {
+        if (!lbList.length) return;
+        lbIdx = (lbIdx + 1) % lbList.length;
+        drawLb();
+      });
+      document.getElementById("closeLbBtn").addEventListener("click", function () {
+        lb.className = "lightbox";
+      });
+      document.addEventListener("keydown", function (e) {
+        if (lb.className.indexOf("open") === -1) return;
+        if (e.key === "Escape") lb.className = "lightbox";
+        if (e.key === "ArrowLeft") document.getElementById("prevBtn").click();
+        if (e.key === "ArrowRight") document.getElementById("nextBtn").click();
+      });
+
+      // 自动拉取最新生成的作品数据（带时间戳防缓存）
+      var dataScript = document.createElement("script");
+      dataScript.src = "projects-data.js?t=" + Date.now();
+      dataScript.onload = function () {
+        PROJECTS = Array.isArray(window.PROJECTS) ? window.PROJECTS : [];
+        renderGrid();
+      };
+      dataScript.onerror = function () {
+        document.getElementById("projGrid").innerHTML =
+          '<div class="empty">作品数据正在生成中，请等待约 30 秒后刷新页面。</div>';
+      };
+      document.head.appendChild(dataScript);
     })();
   </script>
 </body>
