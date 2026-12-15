@@ -15,7 +15,6 @@
       letter-spacing: 0.02em;
     }
 
-    /* 顶部极简导航 */
     header {
       position: sticky;
       top: 0;
@@ -40,7 +39,6 @@
       min-height: 36px;
       cursor: pointer;
     }
-    /* 支持静态图与 GIF 动态 Logo，保持原始比例与动效 */
     .brand-img {
       max-height: 38px;
       max-width: 200px;
@@ -55,7 +53,6 @@
       letter-spacing: 0.12em;
     }
 
-    /* 两大分类切换栏 */
     .nav-tabs {
       display: flex;
       align-items: center;
@@ -72,16 +69,13 @@
       cursor: pointer;
       transition: all 0.2s ease;
     }
-    .tab-btn:hover {
-      color: #181818;
-    }
+    .tab-btn:hover { color: #181818; }
     .tab-btn.active {
       color: #181818;
       font-weight: 500;
       border-bottom-color: #181818;
     }
 
-    /* 主体区域 */
     main {
       max-width: 1360px;
       margin: 0 auto;
@@ -106,7 +100,6 @@
       letter-spacing: 0.06em;
     }
 
-    /* 作品网格 */
     .grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -120,10 +113,7 @@
       color: #767676;
       font-size: 13px;
     }
-    .card {
-      cursor: pointer;
-    }
-    /* 严格 3:4 竖版比例 */
+    .card { cursor: pointer; }
     .ratio-3-4 {
       width: 100%;
       aspect-ratio: 3 / 4;
@@ -137,9 +127,7 @@
       display: block;
       transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .card:hover .ratio-3-4 img {
-      transform: scale(1.025);
-    }
+    .card:hover .ratio-3-4 img { transform: scale(1.025); }
     .card-meta {
       margin-top: 14px;
       display: flex;
@@ -164,7 +152,6 @@
       margin-top: 4px;
     }
 
-    /* 详情内页 */
     #detailView { display: none; }
     .detail-head {
       display: flex;
@@ -215,7 +202,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 大图查看器 */
     .lightbox {
       position: fixed;
       inset: 0;
@@ -283,12 +269,10 @@
   <header>
     <div class="header-inner">
       <a class="brand-link" id="homeLink">
-        <!-- 支持静态图片（png/jpg/webp/svg）或动态 GIF（.gif） -->
         <img id="brandImg" class="brand-img" src="" alt="Logo" />
         <span id="brandText" class="brand-text">DESIGN ARCHIVE</span>
       </a>
 
-      <!-- 分类切换：全部 / Logo / 工地形象 -->
       <nav class="nav-tabs" id="navTabs">
         <button type="button" class="tab-btn active" data-cat="all">全部作品</button>
         <button type="button" class="tab-btn" data-cat="logo">Logo 设计</button>
@@ -337,40 +321,43 @@
 
   <script>
     (function () {
-      // =====================================================================
-      // 【Logo 路径配置区】
-      // 支持静态图片（如 "logo.png"、"images/logo-static.jpg"）
-      // 也支持动态 GIF（如 "logo.gif" 或 "images/logo-anim.gif"）
-      // 留空 "" 时会自动依次尝试读取根目录的 logo.gif 与 logo.png，若均不存在则显示文字
-      // =====================================================================
+      // 可填静态图（如 "logo.png"）或动态图（如 "logo.gif"）；留空则自动尝试 logo.gif / logo.png
       var SITE_LOGO = "";
 
-      // =====================================================================
-      // 【仓库作品配置区】
-      // category 只能填 "logo"（Logo设计） 或 "site"（工地形象）
-      // cover 填封面图相对路径；images 填内页图片路径数组（0 - 20 张）
-      // =====================================================================
       var PROJECTS = [
         {
-          id: "logo-01",
-          category: "logo",
-          title: "01 / 未艾木作全屋定制 · 品牌标志设计",
-          desc: "以自然年轮与舒展枝干勾勒东方原木温度，建立克制且具生命力的品牌识别。",
-          cover: "images/logo/l01-cover.jpg",
-          images: [
-            "images/logo/l01-01.jpg",
-            "images/logo/l01-02.jpg"
+          "id": "logo-01",
+          "category": "logo",
+          "title": "01 / logo1",
+          "desc": "",
+          "cover": "images/logo/logo1/画板 1@3x-100.jpg",
+          "images": [
+            "images/logo/logo1/画板 2@3x-100.jpg",
+            "images/logo/logo1/画板 3@3x-100.jpg",
+            "images/logo/logo1/画板 4@3x-100.jpg",
+            "images/logo/logo1/画板 5@3x-100.jpg",
+            "images/logo/logo1/画板 6@3x-100.jpg",
+            "images/logo/logo1/画板 7@3x-100.jpg",
+            "images/logo/logo1/画板 8@3x-100.jpg",
+            "images/logo/logo1/画板 9@3x-100.jpg",
+            "images/logo/logo1/画板 10@3x-100.jpg",
+            "images/logo/logo1/画板 11@3x-100.jpg",
+            "images/logo/logo1/画板 12@3x-100.jpg"
           ]
         },
         {
-          id: "site-01",
-          category: "site",
-          title: "01 / 上海物一设计 · 精工工地形象升级",
-          desc: "橄榄绿搭配活力橙全触点标准化落地，将施工现场转化为有序透明的信任展场。",
-          cover: "images/site/s01-cover.jpg",
-          images: [
-            "images/site/s01-01.jpg",
-            "images/site/s01-02.jpg"
+          "id": "site-01",
+          "category": "site",
+          "title": "01 / site1",
+          "desc": "",
+          "cover": "images/site/site1/画板 1@3x-100.jpg",
+          "images": [
+            "images/site/site1/画板 2@3x-100.jpg",
+            "images/site/site1/画板 3@3x-100.jpg",
+            "images/site/site1/画板 4@3x-100.jpg",
+            "images/site/site1/画板 5@3x-100.jpg",
+            "images/site/site1/画板 6@3x-100.jpg",
+            "images/site/site1/画板 7@3x-100.jpg"
           ]
         }
       ];
@@ -390,7 +377,6 @@
       var lbList = [];
       var lbIdx = 0;
 
-      // 加载静态图片或动态 GIF Logo
       var brandImg = document.getElementById("brandImg");
       var brandText = document.getElementById("brandText");
 
@@ -414,9 +400,7 @@
             brandImg.style.display = "block";
             brandText.style.display = "none";
           };
-          brandImg.onerror = function () {
-            tryNext();
-          };
+          brandImg.onerror = function () { tryNext(); };
           brandImg.src = src;
         }
         tryNext();
@@ -443,7 +427,7 @@
         document.getElementById("projCount").textContent = list.length + " WORKS";
 
         if (!list.length) {
-          grid.innerHTML = '<div class="empty">该分类下暂无作品，请在代码 PROJECTS 数组中配置图片路径。</div>';
+          grid.innerHTML = '<div class="empty">该分类下暂无作品，请更新 PROJECTS 配置后提交至仓库。</div>';
           return;
         }
 
@@ -506,7 +490,6 @@
         document.getElementById("listView").style.display = "block";
       }
 
-      // 分类 Tab 切换
       document.getElementById("navTabs").addEventListener("click", function (e) {
         var btn = e.target.closest ? e.target.closest(".tab-btn") : null;
         if (!btn) return;
@@ -539,7 +522,6 @@
 
       document.getElementById("backBtn").addEventListener("click", showList);
 
-      // 大图灯箱
       var lb = document.getElementById("lightbox");
       function drawLb() {
         document.getElementById("lbImg").src = lbList[lbIdx];
