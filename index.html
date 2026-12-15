@@ -149,7 +149,7 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 32px;
     }
-    .gallery-item { cursor: zoom-in; }
+    .gallery-item { position: relative; cursor: zoom-in; }
     .gallery-idx { font-size: 11px; color: #999999; margin-top: 8px; }
     .modal {
       position: fixed;
@@ -222,6 +222,7 @@
       user-select: none;
     }
     .thumb:active { cursor: grabbing; }
+    .thumb.no-drag { cursor: default; }
     .thumb.dragging { opacity: 0.45; border-color: #181818; }
     .thumb.drag-over { outline: 2px solid #181818; }
     .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
@@ -240,16 +241,17 @@
       position: absolute;
       right: 0;
       top: 0;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       color: #181818;
       border: none;
       font-size: 12px;
-      width: 18px;
-      height: 18px;
-      line-height: 18px;
+      width: 20px;
+      height: 20px;
+      line-height: 20px;
       text-align: center;
       cursor: pointer;
     }
+    .thumb-rm:hover { background: #181818; color: #FFFFFF; }
     .tip { font-size: 12px; color: #767676; margin-top: 6px; }
     .err { font-size: 12px; color: #B91C1C; margin-top: 8px; display: none; }
     .modal-foot {
@@ -324,6 +326,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:10px;">
           <span class="meta" id="dCount"></span>
+          <button type="button" class="btn-sub" id="editBtn" style="display:none;">编辑作品</button>
           <button type="button" class="btn-sub" id="delBtn" style="display:none;">删除</button>
         </div>
       </div>
@@ -334,7 +337,7 @@
   <div class="modal" id="uploadModal">
     <div class="modal-box">
       <div class="modal-top">
-        <h2>上传作品（3:4 竖版比例）</h2>
+        <h2 id="modalTitle">上传作品（3:4 竖版比例）</h2>
         <button type="button" class="x-btn" id="closeModalBtn">×</button>
       </div>
       <div class="field">
@@ -348,18 +351,18 @@
       <div class="field">
         <span class="lbl">1. 封面图（1 张，自动裁切为 3:4 竖版）</span>
         <label class="drop-lbl">
-          点击选择封面图片
+          点击选择或重新上传封面图片
           <input type="file" id="coverInput" accept="image/*" />
         </label>
         <div class="thumbs" id="coverThumbs"></div>
       </div>
       <div class="field">
-        <span class="lbl">2. 内页组图（限定 0 - 20 张，自动裁切为 3:4 竖版，可拖拽调序）</span>
+        <span class="lbl">2. 内页组图（限定 0 - 20 张，自动裁切为 3:4 竖版，可拖拽调序与单项删除）</span>
         <label class="drop-lbl">
-          点击选择 0 至 20 张内页图片（支持多选，可分次追加）
+          点击选择或重新上传内页图片（最多 20 张，支持多选与追加）
           <input type="file" id="pagesInput" accept="image/*" multiple />
         </label>
-        <div class="tip" id="pagesTip">当前已选：0 张（限定 0 - 20 张 · 拖动缩略图可调整顺序）</div>
+        <div class="tip" id="pagesTip">当前已选：0 张（限定 0 - 20 张 · 拖动缩略图调序 · 点 × 单项删除）</div>
         <div class="thumbs" id="pagesThumbs"></div>
       </div>
       <div class="err" id="errBox"></div>
@@ -382,12 +385,12 @@
 
   <script>
     (function () {
-      // 保持与此前一致的数据库与键名，确保已上传作品和 Logo 不丢失
       var DB_NAME = "SiteArchive_v4";
       var STORE = "items";
       var mem = { logo: null, projects: [] };
       var projects = [];
       var activeProj = null;
+      var editingId = null;
       var lbList = [];
       var lbIdx = 0;
       var draftCover = "";
@@ -523,6 +526,7 @@
         document.getElementById("dTitle").textContent = p.title;
         document.getElementById("dDesc").textContent = p.desc || "";
         document.getElementById("dCount").textContent = p.images.length + " PICS · 3:4";
+        document.getElementById("editBtn").style.display = "inline-block";
         document.getElementById("delBtn").style.display = "inline-block";
 
         var g = document.getElementById("galleryGrid");
@@ -547,15 +551,27 @@
         b.style.display = msg ? "block" : "none";
       }
 
+      function renderDraftCover() {
+        var box = document.getElementById("coverThumbs");
+        if (!draftCover) {
+          box.innerHTML = "";
+          return;
+        }
+        box.innerHTML = '<div class="thumb no-drag">' +
+          '<img src="' + draftCover + '" alt="" />' +
+          '<button type="button" class="thumb-rm" data-rm-cover="1" title="移除封面">×</button>' +
+          '</div>';
+      }
+
       function renderDraftPages() {
         var box = document.getElementById("pagesThumbs");
         document.getElementById("pagesTip").textContent =
-          "当前已选：" + draftPages.length + " 张（限定 0 - 20 张 · 拖动缩略图可调整顺序）";
+          "当前已选：" + draftPages.length + " 张（限定 0 - 20 张 · 拖动缩略图调序 · 点 × 单项删除）";
         box.innerHTML = draftPages.map(function (u, idx) {
           return '<div class="thumb" draggable="true" data-idx="' + idx + '">' +
             '<img src="' + u + '" alt="" />' +
             '<span class="thumb-order">' + (idx + 1) + '</span>' +
-            '<button type="button" class="thumb-rm" data-rm="' + idx + '" title="移除">×</button>' +
+            '<button type="button" class="thumb-rm" data-rm="' + idx + '" title="删除此图">×</button>' +
             '</div>';
         }).join("");
       }
@@ -569,17 +585,34 @@
       }
 
       function resetDraft() {
+        editingId = null;
+        document.getElementById("modalTitle").textContent = "上传作品（3:4 竖版比例）";
+        document.getElementById("saveBtn").textContent = "确认发布";
         document.getElementById("titleInput").value = "";
         document.getElementById("descInput").value = "";
         document.getElementById("coverInput").value = "";
         document.getElementById("pagesInput").value = "";
-        document.getElementById("coverThumbs").innerHTML = "";
         draftCover = "";
         draftPages = [];
         dragFromIdx = null;
         working = 0;
         showErr("");
+        renderDraftCover();
         renderDraftPages();
+      }
+
+      function openEditDraft(proj) {
+        resetDraft();
+        editingId = proj.id;
+        document.getElementById("modalTitle").textContent = "编辑作品（3:4 竖版比例）";
+        document.getElementById("saveBtn").textContent = "保存修改";
+        document.getElementById("titleInput").value = proj.title || "";
+        document.getElementById("descInput").value = proj.desc || "";
+        draftCover = proj.cover || "";
+        draftPages = Array.isArray(proj.images) ? proj.images.slice(0, 20) : [];
+        renderDraftCover();
+        renderDraftPages();
+        document.getElementById("uploadModal").className = "modal open";
       }
 
       document.getElementById("logoInput").addEventListener("change", function (e) {
@@ -594,9 +627,21 @@
         document.getElementById("uploadModal").className = "modal open";
       });
 
+      document.getElementById("editBtn").addEventListener("click", function () {
+        if (!activeProj) return;
+        openEditDraft(activeProj);
+      });
+
       function closeModal() { document.getElementById("uploadModal").className = "modal"; }
       document.getElementById("closeModalBtn").addEventListener("click", closeModal);
       document.getElementById("cancelBtn").addEventListener("click", closeModal);
+
+      document.getElementById("coverThumbs").addEventListener("click", function (e) {
+        var rm = e.target.closest ? e.target.closest("[data-rm-cover]") : null;
+        if (!rm) return;
+        draftCover = "";
+        renderDraftCover();
+      });
 
       document.getElementById("coverInput").addEventListener("change", function (e) {
         var f = e.target.files && e.target.files[0];
@@ -605,7 +650,7 @@
         working++;
         make3x4(f).then(function (u) {
           draftCover = u;
-          document.getElementById("coverThumbs").innerHTML = '<div class="thumb"><img src="' + u + '" alt="" /></div>';
+          renderDraftCover();
         }).catch(function () { showErr("封面处理失败，请重试"); })
           .then(function () { working = Math.max(0, working - 1); e.target.value = ""; });
       });
@@ -616,7 +661,7 @@
         showErr("");
         var remain = 20 - draftPages.length;
         if (remain <= 0) {
-          showErr("已达上限 20 张，请先移除部分图片后再添加。");
+          showErr("已达上限 20 张，请先删除部分图片后再重新上传。");
           e.target.value = "";
           return;
         }
@@ -631,7 +676,6 @@
           .then(function () { working = Math.max(0, working - 1); e.target.value = ""; });
       });
 
-      // 内页缩略图拖拽调序与单张移除
       var pagesThumbsBox = document.getElementById("pagesThumbs");
       pagesThumbsBox.addEventListener("click", function (e) {
         var rmBtn = e.target.closest ? e.target.closest("[data-rm]") : null;
@@ -658,116 +702,4 @@
         e.preventDefault();
         var thumb = e.target.closest ? e.target.closest(".thumb") : null;
         var allT = pagesThumbsBox.querySelectorAll(".thumb");
-        for (var i = 0; i < allT.length; i++) allT[i].classList.remove("drag-over");
-        if (thumb) thumb.classList.add("drag-over");
-      });
-
-      pagesThumbsBox.addEventListener("drop", function (e) {
-        e.preventDefault();
-        var targetThumb = e.target.closest ? e.target.closest(".thumb") : null;
-        var allT = pagesThumbsBox.querySelectorAll(".thumb");
-        for (var i = 0; i < allT.length; i++) allT[i].classList.remove("drag-over", "dragging");
-        if (!targetThumb) return;
-        var toIdx = Number(targetThumb.getAttribute("data-idx"));
-        var fromIdx = dragFromIdx;
-        if ((fromIdx === null || isNaN(fromIdx)) && e.dataTransfer) {
-          fromIdx = Number(e.dataTransfer.getData("text/plain"));
-        }
-        movePageItem(fromIdx, toIdx);
-        dragFromIdx = null;
-      });
-
-      pagesThumbsBox.addEventListener("dragend", function () {
-        var allT = pagesThumbsBox.querySelectorAll(".thumb");
-        for (var i = 0; i < allT.length; i++) allT[i].classList.remove("drag-over", "dragging");
-        dragFromIdx = null;
-      });
-
-      document.getElementById("saveBtn").addEventListener("click", function () {
-        if (working > 0) return showErr("图片处理中，请稍候...");
-        var title = document.getElementById("titleInput").value.trim();
-        var desc = document.getElementById("descInput").value.trim();
-        if (!title) return showErr("请填写作品名称");
-        if (!draftCover) return showErr("请选择 1 张封面图");
-        if (draftPages.length < 0 || draftPages.length > 20) return showErr("内页数量需为 0 - 20 张");
-
-        projects.unshift({
-          id: "p-" + Date.now(),
-          title: title,
-          desc: desc,
-          cover: draftCover,
-          images: draftPages.slice()
-        });
-        setVal("projects", projects).then(function () {
-          closeModal();
-          renderGrid();
-        });
-      });
-
-      document.getElementById("projGrid").addEventListener("click", function (e) {
-        var el = e.target;
-        while (el && el !== document.body) {
-          if (el.className === "card") return openDetail(el.getAttribute("data-id"));
-          el = el.parentNode;
-        }
-      });
-
-      document.getElementById("backBtn").addEventListener("click", function () {
-        activeProj = null;
-        document.getElementById("detailView").style.display = "none";
-        document.getElementById("listView").style.display = "block";
-      });
-
-      document.getElementById("delBtn").addEventListener("click", function () {
-        if (!activeProj) return;
-        projects = projects.filter(function (x) { return x.id !== activeProj.id; });
-        setVal("projects", projects).then(function () {
-          document.getElementById("backBtn").click();
-          renderGrid();
-        });
-      });
-
-      var lb = document.getElementById("lightbox");
-      function drawLb() {
-        document.getElementById("lbImg").src = lbList[lbIdx];
-        document.getElementById("lbNum").textContent = (lbIdx + 1) + " / " + lbList.length;
-      }
-
-      document.getElementById("galleryGrid").addEventListener("click", function (e) {
-        if (!activeProj || !activeProj.images.length) return;
-        var el = e.target;
-        while (el && el !== document.body) {
-          if (el.className === "gallery-item") {
-            lbList = activeProj.images;
-            lbIdx = Number(el.getAttribute("data-i")) || 0;
-            drawLb();
-            lb.className = "lightbox open";
-            return;
-          }
-          el = el.parentNode;
-        }
-      });
-
-      document.getElementById("prevBtn").addEventListener("click", function () {
-        lbIdx = (lbIdx - 1 + lbList.length) % lbList.length;
-        drawLb();
-      });
-      document.getElementById("nextBtn").addEventListener("click", function () {
-        lbIdx = (lbIdx + 1) % lbList.length;
-        drawLb();
-      });
-      document.getElementById("closeLbBtn").addEventListener("click", function () {
-        lb.className = "lightbox";
-      });
-
-      getVal("logo").then(function (u) {
-        if (u) setLogo(u);
-        return getVal("projects");
-      }).then(function (list) {
-        if (Array.isArray(list)) projects = list;
-        renderGrid();
-      });
-    })();
-  </script>
-</body>
-</html>
+        for (var i = 0
