@@ -301,28 +301,63 @@
     footer {
       max-width: 1360px;
       margin: 0 auto;
-      padding: 28px 32px;
+      padding: 48px 32px 36px;
       border-top: 1px solid #EAEAEA;
+      color: #767676;
+    }
+    .footer-contact {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 32px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid #F2F2F2;
+    }
+    .contact-info h3 {
+      font-size: 16px;
+      font-weight: 500;
+      color: #181818;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+    .contact-info p {
+      font-size: 13px;
+      color: #555555;
+      line-height: 2;
+    }
+    .contact-info a {
+      color: #181818;
+      text-decoration: none;
+      border-bottom: 1px solid #DCD9D0;
+    }
+    .contact-qr {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .contact-qr img {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      padding: 6px;
+      background: #FFFFFF;
+      border: 1px solid #EAEAEA;
+      border-radius: 6px;
+    }
+    .contact-qr span {
+      font-size: 11px;
+      color: #888888;
+      letter-spacing: 0.06em;
+    }
+    .footer-bottom {
+      padding-top: 20px;
       display: flex;
       justify-content: space-between;
       font-size: 11px;
       color: #A8A8A8;
       letter-spacing: 0.06em;
-    }
-
-    @media (max-width: 960px) {
-      .grid, .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 36px 22px; }
-    }
-    @media (max-width: 600px) {
-      .header-inner, main, footer { padding-left: 18px; padding-right: 18px; }
-      .header-inner { padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; gap: 12px; }
-      main { padding-top: 28px; padding-bottom: 84px; }
-      .grid, .gallery-grid { grid-template-columns: 1fr; gap: 32px; }
-      .nav-tabs { gap: 16px; }
-      .detail-head { flex-direction: column; gap: 10px; padding-bottom: 18px; margin-bottom: 28px; }
-      .top-back-btn { width: 100%; min-height: 48px; font-size: 15px; margin-bottom: 14px; }
-      .detail-next-bar { margin-top: 48px; padding-top: 32px; }
-      .big-home-btn { min-height: 58px; font-size: 15px; padding: 16px 24px; }
     }
   </style>
 </head>
@@ -374,8 +409,22 @@
   </main>
 
   <footer>
-    <span>BRAND &amp; SITE IDENTITY ARCHIVE</span>
-    <span>ALL VISUALS IN 3:4 FORMAT</span>
+    <div class="footer-contact">
+      <div class="contact-info">
+        <h3>联系与合作 · CONTACT</h3>
+        <p>微信号：cuihuafeng2023</p>
+        <p>邮箱：290534193@qq.com</p>
+        <p>地址：上海市（可按需修改或删除此行）</p>
+      </div>
+      <div class="contact-qr">
+        <img src="images/qrcode.jpg" alt="微信二维码" loading="lazy" />
+        <span>长按或扫码添加微信</span>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>BRAND &amp; SITE IDENTITY ARCHIVE</span>
+      <span>ALL VISUALS IN 3:4 FORMAT</span>
+    </div>
   </footer>
 
   <div class="lightbox" id="lightbox">
