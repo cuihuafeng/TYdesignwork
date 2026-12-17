@@ -31,7 +31,6 @@ jobs:
 
           IMG_EXTS = (".jpg", ".jpeg", ".png", ".webp", ".gif")
 
-          # 保留你已写好的默认标题与介绍；若文件夹内放了 info.txt，会自动以 info.txt 为准
           DEFAULTS = {
               "logo1": (
                   "未艾木作|静听木语，方知未艾",
@@ -65,13 +64,21 @@ jobs:
                   while lines and not lines[0].strip():
                       lines.pop(0)
                   if lines:
-                      title = lines[0].strip()
-                      desc = "\n".join(lines[1:]).strip()
-                      return title, desc
+                      return lines[0].strip(), "\n".join(lines[1:]).strip()
               if folder_name in DEFAULTS:
                   return DEFAULTS[folder_name]
               prefix = "Logo 设计案例" if cat == "logo" else "工地形象升级案例"
               return f"{prefix} · {folder_name}", ""
+
+          # 读取自定义排序文件 images/order.txt
+          order_map = {}
+          order_file = os.path.join("images", "order.txt")
+          if os.path.isfile(order_file):
+              with open(order_file, "r", encoding="utf-8-sig") as f:
+                  for idx, line in enumerate(f):
+                      key = line.strip().strip("/").replace("\\", "/")
+                      if key and not key.startswith("#"):
+                          order_map[key] = idx
 
           projects = []
           for cat in ("logo", "site"):
@@ -82,7 +89,7 @@ jobs:
                   [d for d in os.listdir(cat_dir) if os.path.isdir(os.path.join(cat_dir, d)) and not d.startswith(".")],
                   key=nat_key
               )
-              for idx, folder in enumerate(subfolders, 1):
+              for folder in subfolders:
                   folder_path = os.path.join(cat_dir, folder)
                   files = sorted(
                       [f for f in os.listdir(folder_path) if os.path.isfile(os.path.join(folder_path, f)) and f.lower().endswith(IMG_EXTS) and not f.startswith(".")],
@@ -91,7 +98,6 @@ jobs:
                   if not files:
                       continue
 
-                  # 优先找文件名以 cover 或 封面 开头的图做封面，否则自动取排序第 1 张
                   cover_file = None
                   for f in files:
                       stem = os.path.splitext(f)[0].lower()
@@ -103,20 +109,26 @@ jobs:
                   else:
                       cover_file = files[0]
                       rest = files[1:]
-
                   if not rest:
                       rest = [cover_file]
 
                   title, desc = read_info(folder_path, folder, cat)
-                  base = f"images/{cat}/{folder}"
+                  rel_key = f"{cat}/{folder}"
+                  base = f"images/{rel_key}"
                   projects.append({
                       "id": f"{cat}-{folder}",
                       "category": cat,
                       "title": title,
                       "desc": desc,
                       "cover": f"{base}/{cover_file}",
-                      "images": [f"{base}/{f}" for f in rest]
+                      "images": [f"{base}/{f}" for f in rest],
+                      "_sort": (0, order_map[rel_key]) if rel_key in order_map else (1, nat_key(rel_key))
                   })
+
+          # 按 order.txt 排序，未列入的按自然顺序排在后面
+          projects.sort(key=lambda x: x["_sort"])
+          for p in projects:
+              del p["_sort"]
 
           with open("projects-data.js", "w", encoding="utf-8") as out:
               out.write("window.PROJECTS = " + json.dumps(projects, ensure_ascii=False, indent=2) + ";\n")
